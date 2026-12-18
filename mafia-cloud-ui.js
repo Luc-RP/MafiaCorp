@@ -229,3 +229,20 @@ async function renderAdmin(context){
 }
 window.MafiaCloud={status,login,register,me,logout,renderAdmin};
 })();
+
+// Recovery links stay hidden until the server-side rollout is enabled.
+(() => {
+  const status=fetch('/api/account-recovery?action=status',{cache:'no-store'})
+    .then(r=>r.ok?r.json():null).then(s=>s?.enabled===true).catch(()=>false);
+  window.MafiaRecoveryLink=async (root=document)=>{
+    if(await status)root?.querySelectorAll('[data-recovery-link]').forEach(link=>link.hidden=false);
+  };
+  status.then(enabled=>{
+    const form=document.getElementById('login-form');
+    if(!enabled||!form)return;
+    const link=document.createElement('a');
+    link.href='/senha.html';link.className='btn';
+    link.textContent='Esqueci minha senha';
+    form.appendChild(link);
+  });
+})();

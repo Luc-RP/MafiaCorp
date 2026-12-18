@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+ <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+ <title>Recuperar senha | MafiaCorp</title><link rel="icon" href="/favicon.svg">
+ <link rel="stylesheet" href="/senha.css"><script src="/senha.js" defer></script>
+</head>
+<body><main>
+ <small>MAFIACORP / ACESSO</small>
+ <h1 id="title">Recuperar senha</h1>
+ <p id="intro">Use o e-mail de recuperação que você confirmou no seu perfil.</p>
+ <form id="request" hidden>
+  <label>E-mail<input name="email" type="email" maxlength="254" autocomplete="email" required></label>
+  <label id="current-field" hidden>Senha atual<input name="password" type="password" autocomplete="current-password" maxlength="128" disabled></label>
+  <button type="submit">Enviar código</button>
+ </form>
+ <form id="finish" hidden>
+  <label>Código de 8 dígitos<input name="code" type="text" inputmode="numeric" pattern="[0-9]{8}" maxlength="8" autocomplete="one-time-code" required></label>
+  <div id="new-fields">
+   <label>Nova senha<input name="password" type="password" minlength="8" maxlength="128" autocomplete="new-password" required></label>
+   <label>Confirme a nova senha<input name="confirm" type="password" minlength="8" maxlength="128" autocomplete="new-password" required></label>
+  </div>
+  <button id="finish-button" type="submit">Redefinir senha</button>
+  <button id="retry" type="button" class="quiet">Voltar ou pedir outro código</button>
+ </form>
+ <p id="status" role="status" aria-live="polite"></p>
+ <a href="/">Voltar ao MafiaCorp</a>
+</main></body>
+</html>

@@ -30,7 +30,7 @@ function template(){
  '<div><small>ADMINISTRAÇÃO</small><b>'+(record.isSystemAdmin?'Administrador principal':'Por cargo')+'</b></div></div>'+
  '<button class="mf-save" type="submit">Salvar alterações</button></form></div>'+
  '<aside class="mf-hint"><h3>Perfil e permissões</h3><p>Seu codinome é usado para entrar no MafiaCorp. A senha e o cargo não são alterados nesta tela.</p>'+
- '<p>O administrador ou os Líderes 01, 02 e 03 podem atribuir cargos pela seção Painel ADM. A foto é um identificador visual, não um comprovante de missão.</p></aside></div></section>';
+ '<p>O administrador ou os Líderes 01, 02 e 03 podem atribuir cargos pela seção Painel ADM. A foto é um identificador visual, não um comprovante de missão.</p><a class="mf-muted" href="/senha.html?modo=perfil" data-recovery-link hidden>Configurar e-mail de recuperação</a></aside></div></section>';
 }
 async function compress(file){
  if(!file||!file.type.startsWith('image/'))throw Error('Escolha uma imagem válida.');
@@ -53,6 +53,7 @@ async function compress(file){
  }finally{URL.revokeObjectURL(url);}
 }
 function wire(){
+ window.MafiaRecoveryLink?.(document.getElementById('view'));
  const form=document.getElementById('mf-form'),file=document.getElementById('mf-file'),remove=document.getElementById('mf-remove');
  if(file)file.addEventListener('change',async()=>{
   if(!file.files?.length)return;

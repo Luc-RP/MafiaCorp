@@ -7,7 +7,7 @@ const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 const texts={
   INVALID_CREDENTIALS:'Codinome ou senha incorretos.',
   INVALID_PROFILE:'Informe nome e codinome válidos (3 a 48 caracteres).',
-  WEAK_PASSWORD:'Use no mínimo 8 caracteres, combinando letras, números e símbolos.',
+  WEAK_PASSWORD:'Use de 8 a 128 caracteres e combine 3 tipos: maiúsculas, minúsculas, números e símbolos. Evite padrões comuns.',
   CODENAME_IN_USE:'Este nome de usuário já está em uso.',
   INVALID_CODENAME:'Use de 3 a 48 caracteres: letras, números, espaços, pontos, hífens ou sublinhados.',
   ACCOUNT_DISABLED:'Esta conta foi bloqueada pela administração.',
@@ -171,7 +171,7 @@ function changeUsername(u){
  },'Salvar usuário');
 }
 function reset(u){
- formModal('Redefinir senha: '+u.codename,'<p class="am-inline-warning">A senha nova será válida imediatamente e todas as sessões antigas serão revogadas.</p>'+
+ formModal('Redefinir senha: '+u.codename,'<p class="am-inline-warning">A senha nova será válida imediatamente e todas as sessões antigas serão revogadas. Use pelo menos 3 tipos de caracteres: maiúsculas, minúsculas, números ou símbolos.</p>'+
   '<label>Nova senha (mín. 8 caracteres)<input name="password" type="password" minlength="8" required></label>'+
   '<label>Confirme a senha<input name="confirm" type="password" minlength="8" required></label>',
  async data=>{

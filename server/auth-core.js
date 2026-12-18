@@ -80,7 +80,6 @@ export function passwordPolicy(password,codename=''){
   const classes=[/[a-z]/.test(password),/[A-Z]/.test(password),/[0-9]/.test(password),/[^A-Za-z0-9]/.test(password)].filter(Boolean).length;
   if(classes<3)return false;
   if(/^(password|senha|123456|qwerty|admin|mafiacorp)/i.test(password.replace(/[^a-z0-9]/gi,'')))return false;
-  if(codename.length>=4 && password.toLocaleLowerCase('pt-BR').includes(codename.toLocaleLowerCase('pt-BR')))return false;
   return true;
 }
 

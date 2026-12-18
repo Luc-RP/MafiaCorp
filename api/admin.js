@@ -53,7 +53,8 @@ export default async function handler(req,res){
    if(!found.rows.length){await client.query('ROLLBACK');return respond(res,404,{error:'ACCOUNT_NOT_FOUND'});}
    const target=found.rows[0];
    if(target.is_system_admin && !isSelf){await client.query('ROLLBACK');return respond(res,403,{error:'SYSTEM_ADMIN_PROTECTED'});}
-   if(target.role==='admin'&&!(isSelf&&target.is_system_admin&&body.action==='orgRole')){
+   const changingUsername=req.method==='PATCH'&&body.action==='username';
+   if(target.role==='admin'&&!changingUsername&&!(isSelf&&target.is_system_admin&&body.action==='orgRole')){
     const count=await client.query("SELECT count(*)::int AS n FROM public.mc_accounts WHERE role='admin' AND is_active=true");
     if(count.rows[0].n<=1){await client.query('ROLLBACK');return respond(res,409,{error:'LAST_ADMIN_PROTECTED'});}
    }
@@ -71,6 +72,16 @@ export default async function handler(req,res){
        await client.query('UPDATE public.mc_accounts SET is_active=$2,updated_at=now() WHERE id=$1',[id,active]);
        if(!active)await client.query('UPDATE public.mc_sessions SET revoked_at=now() WHERE account_id=$1 AND revoked_at IS NULL',[id]);
        event=active?'ADMIN_UNBLOCKED_ACCOUNT':'ADMIN_BLOCKED_ACCOUNT';
+     }else if(op==='username'){
+       const codename=typeof body.codename==='string'?body.codename.trim():'';
+       if(!CODENAME.test(codename)){await client.query('ROLLBACK');return respond(res,400,{error:'INVALID_CODENAME'});}
+       if(codename===target.codename){await client.query('COMMIT');return respond(res,200,{ok:true});}
+       await client.query('UPDATE public.mc_accounts SET codename=$2,updated_at=now() WHERE id=$1',[id,codename]);
+       await client.query(`INSERT INTO public.mc_auth_audit(actor_id,target_id,target_codename,event_type,details)
+         VALUES($1,$2,$3,$4,jsonb_build_object('previous_codename',$5::text))`,
+         [actor.id,id,codename,'ADMIN_CHANGED_USERNAME',target.codename]);
+       await client.query('COMMIT');
+       return respond(res,200,{ok:true,action:'ADMIN_CHANGED_USERNAME'});
      }else if(op==='resetPassword'){
        if(!passwordPolicy(body.password,target.codename)){await client.query('ROLLBACK');return respond(res,400,{error:'WEAK_PASSWORD'});}
        const hash=await hashPassword(body.password);

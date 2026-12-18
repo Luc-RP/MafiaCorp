@@ -8,7 +8,8 @@ const texts={
   INVALID_CREDENTIALS:'Codinome ou senha incorretos.',
   INVALID_PROFILE:'Informe nome e codinome válidos (3 a 48 caracteres).',
   WEAK_PASSWORD:'Use no mínimo 8 caracteres, combinando letras, números e símbolos.',
-  CODENAME_IN_USE:'Este codinome já está cadastrado.',
+  CODENAME_IN_USE:'Este nome de usuário já está em uso.',
+  INVALID_CODENAME:'Use de 3 a 48 caracteres: letras, números, espaços, pontos, hífens ou sublinhados.',
   ACCOUNT_DISABLED:'Esta conta foi bloqueada pela administração.',
   TRY_LATER:'Muitas tentativas. Tente novamente mais tarde.',
   RATE_LIMITED:'Limite de tentativas atingido. Tente novamente mais tarde.',
@@ -58,25 +59,26 @@ function adminHtml(){
  return '<section class="am-shell"><div class="am-head"><div class="am-eyebrow">ORG 4 Corp / BANCO CENTRAL AIVEN</div><h1>Painel ADM</h1><p>Contas compartilhadas entre navegadores. Bloqueios e senhas são validados pelo servidor.</p></div>'+
  '<div class="am-stats"><div><small>CONTAS CADASTRADAS</small><strong>'+users.length+'</strong></div><div><small>HABILITADAS</small><strong>'+active+'</strong></div><div><small>BLOQUEADAS</small><strong>'+(users.length-active)+'</strong></div><div><small>ADMINISTRADORES</small><strong>'+users.filter(x=>x.role==='admin'&&x.isActive).length+'</strong></div></div>'+
  '<div class="am-panel"><div class="am-panel-bar"><h2>Perfis no PostgreSQL</h2><button class="am-btn am-primary" data-cloud="create">+ Criar conta</button></div>'+
- '<div class="am-filters"><label>Pesquisar<input id="cloud-search" placeholder="Nome ou codinome" value="'+esc(search)+'"/></label><label>Situação<select id="cloud-filter"><option value="all" '+(filter==='all'?'selected':'')+'>Todas</option><option value="active" '+(filter==='active'?'selected':'')+'>Habilitadas</option><option value="blocked" '+(filter==='blocked'?'selected':'')+'>Bloqueadas</option></select></label></div>'+
+ '<div class="am-filters"><label>Pesquisar<input id="cloud-search" placeholder="Nome ou usuário" value="'+esc(search)+'"/></label><label>Situação<select id="cloud-filter"><option value="all" '+(filter==='all'?'selected':'')+'>Todas</option><option value="active" '+(filter==='active'?'selected':'')+'>Habilitadas</option><option value="blocked" '+(filter==='blocked'?'selected':'')+'>Bloqueadas</option></select></label></div>'+
  '<div id="cloud-table">'+tableHtml()+'</div></div>'+
  roleManagerHtml()+'<div class="am-foot">Sessões são revogadas no servidor quando uma conta é bloqueada, tem a senha redefinida ou é excluída. Os registros RP locais continuam separados.</div></section>';
 }
 function tableHtml(){
  const q=search.toLocaleLowerCase('pt-BR');
  const filtered=users.filter(x=>(filter==='all'||(filter==='active'&&x.isActive)||(filter==='blocked'&&!x.isActive))&&(!q||[x.name,x.codename].some(v=>String(v||'').toLocaleLowerCase('pt-BR').includes(q))));
- return '<div class="am-table-overflow"><table class="am-table"><thead><tr><th>PERFIL</th><th>PERMISSÃO</th><th>ACESSO</th><th>ÚLTIMO LOGIN</th><th>AÇÕES</th></tr></thead><tbody>'+
+ return '<div class="am-table-overflow"><table class="am-table"><thead><tr><th>PERFIL</th><th>USUÁRIO DE LOGIN</th><th>PERMISSÃO</th><th>ACESSO</th><th>ÚLTIMO LOGIN</th><th>AÇÕES</th></tr></thead><tbody>'+
  (filtered.length?filtered.map(u=>{
   const own=u.id===ctx.currentUser.id;
-  return '<tr><td><div class="am-profile"><div class="am-avatar">'+(u.avatarData?'<img class="am-avatar-photo" alt="Perfil" src="'+esc(u.avatarData)+'">':esc(u.codename.slice(0,2).toUpperCase()))+'</div><div><strong>'+esc(u.name)+'</strong><small>@'+esc(u.codename)+(own?' · VOCÊ':'')+'</small></div></div></td>'+
+  return '<tr><td><div class="am-profile"><div class="am-avatar">'+(u.avatarData?'<img class="am-avatar-photo" alt="Perfil" src="'+esc(u.avatarData)+'">':esc(u.codename.slice(0,2).toUpperCase()))+'</div><div><strong>'+esc(u.name)+'</strong>'+(own?'<small>VOCÊ</small>':'')+'</div></div></td><td>'+esc(u.codename)+'</td>'+
   '<td><span class="am-role">'+esc(roleName(u.orgRole))+'</span><small>'+Number(u.permissions?.accessPercent??rolePercent(u.orgRole))+'% de acesso'+(u.isSystemAdmin?' · ADM PRINCIPAL':'')+'</small></td>'+
   '<td><span class="am-status '+(u.isActive?'is-active':'is-blocked')+'">'+(u.isActive?'ATIVO':'BLOQUEADO')+'</span></td>'+
   '<td class="am-muted">'+esc(safeDate(u.lastAccess))+'</td><td><div class="am-actions">'+
   '<button class="am-btn" data-cloud="profile" data-id="'+esc(u.id)+'">Ficha</button>'+
+  (own||u.isSystemAdmin?'':'<button class="am-btn" data-cloud="username" data-id="'+esc(u.id)+'">Editar usuário</button>')+
   '<button class="am-btn" data-cloud="orgRole" data-id="'+esc(u.id)+'" '+(own&&!u.isSystemAdmin?'disabled':'')+'>Cargo</button>'+'<button class="am-btn" data-cloud="contributions" data-id="'+esc(u.id)+'">Metas</button>'+ '<button class="am-btn" data-cloud="performance" data-id="'+esc(u.id)+'">Desempenho</button>'+'<button class="am-btn" data-cloud="password" data-id="'+esc(u.id)+'" '+(own?'disabled':'')+'>Senha</button>'+
   '<button class="am-btn am-warning-btn" data-cloud="toggle" data-id="'+esc(u.id)+'" '+(own?'disabled':'')+'>'+(u.isActive?'Bloquear':'Reativar')+'</button>'+
   '<button class="am-btn am-danger" data-cloud="delete" data-id="'+esc(u.id)+'" '+(own?'disabled':'')+'>Excluir</button></div></td></tr>';
- }).join(''):'<tr><td colspan="5"><div class="am-empty">Nenhuma conta encontrada.</div></td></tr>')+'</tbody></table></div>';
+ }).join(''):'<tr><td colspan="6"><div class="am-empty">Nenhuma conta encontrada.</div></td></tr>')+'</tbody></table></div>';
 }
 function wireButtons(root){
  root.querySelectorAll('[data-cloud]').forEach(b=>b.addEventListener('click',()=>dispatch(b.dataset.cloud,b.dataset.id)));
@@ -97,7 +99,7 @@ function formModal(title,body,submit,label='Salvar'){
 }
 function profile(u){
  formModal('Perfil de '+u.codename,'<div class="am-profile-detail">'+[
-  ['Nome',u.name],['Codinome',u.codename],['Cargo',roleName(u.orgRole)],['Visibilidade',String(u.permissions?.accessPercent??rolePercent(u.orgRole))+'%'],['Situação',u.isActive?'Ativo':'Bloqueado'],['Criado em',safeDate(u.createdAt)],['Último acesso',safeDate(u.lastAccess)]
+  ['Nome',u.name],['Usuário de login',u.codename],['Cargo',roleName(u.orgRole)],['Visibilidade',String(u.permissions?.accessPercent??rolePercent(u.orgRole))+'%'],['Situação',u.isActive?'Ativo':'Bloqueado'],['Criado em',safeDate(u.createdAt)],['Último acesso',safeDate(u.lastAccess)]
  ].map(([k,v])=>'<div><small>'+esc(k)+'</small><span>'+esc(v||'—')+'</span></div>').join('')+'</div>',()=>Promise.resolve(),'Fechar');
 }
 function roleManagerHtml(){
@@ -160,6 +162,14 @@ function create(){
   await api(ADMIN,'POST',{name:data.get('name'),codename:data.get('codename'),orgRole:data.get('orgRole'),password:data.get('password')});
  },'Criar usuário');
 }
+function changeUsername(u){
+ formModal('Editar usuário: '+u.name,
+  '<p class="am-inline-warning">O novo usuário será usado nos próximos logins. A senha, o cargo e o histórico não mudam.</p>'+
+  '<label>Nome de usuário<input name="codename" value="'+esc(u.codename)+'" minlength="3" maxlength="48" autocomplete="off" autocapitalize="none" spellcheck="false" required></label>',
+ async data=>{
+  await api(ADMIN,'PATCH',{id:u.id,action:'username',codename:String(data.get('codename')||'').trim()});
+ },'Salvar usuário');
+}
 function reset(u){
  formModal('Redefinir senha: '+u.codename,'<p class="am-inline-warning">A senha nova será válida imediatamente e todas as sessões antigas serão revogadas.</p>'+
   '<label>Nova senha (mín. 8 caracteres)<input name="password" type="password" minlength="8" required></label>'+
@@ -203,6 +213,7 @@ function dispatch(action,id){
  if(action==='performance'){if(ctx.navigate)ctx.navigate('member-performance',{memberId:u.id});return;}
  if(action==='orgRole'&&(u.id!==ctx.currentUser.id||u.isSystemAdmin))return changeOrgRole(u);
  if(u.id===ctx.currentUser.id)return;
+ if(action==='username'&&!u.isSystemAdmin)return changeUsername(u);
  if(action==='password')return reset(u);
  if(action==='toggle')return toggle(u);
  if(action==='delete')return remove(u);

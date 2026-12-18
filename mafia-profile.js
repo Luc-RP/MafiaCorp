@@ -19,7 +19,7 @@ function avatarHtml(user,large=false){
  '<div class="'+cls+' fallback">'+esc((user?.codename||user?.name||'?').slice(0,2).toUpperCase())+'</div>';
 }
 function template(){
- return '<section class="mf-shell"><div class="mf-heading"><span>MAFIACORP / SUA IDENTIDADE</span><h1>Meu Perfil</h1><p>Atualize suas informações pessoais de acesso. A foto aparece no Painel ADM e nos perfis da organização.</p></div>'+
+ return '<section class="mf-shell"><div class="mf-heading"><span>ORG 4 Corp / SUA IDENTIDADE</span><h1>Meu Perfil</h1><p>Atualize suas informações pessoais de acesso. A foto aparece no Painel ADM e nos perfis da organização.</p></div>'+
  '<div class="mf-content"><div class="mf-card"><div class="mf-card-heading"><h2>Identificação</h2><span>CONTA CENTRAL</span></div>'+
  '<form id="mf-form"><div class="mf-photo"><div id="mf-preview">'+avatarHtml(record,true)+'</div><div><label class="mf-upload" for="mf-file">Selecionar foto ou logo</label>'+
  '<input type="file" id="mf-file" accept="image/png,image/jpeg,image/webp,image/*" hidden><button type="button" id="mf-remove" class="mf-muted">Remover imagem</button>'+
@@ -29,7 +29,7 @@ function template(){
  '<div class="mf-metadata"><div><small>PERMISSÃO ATUAL</small><b>'+esc(record.permissions?.label||'Integrante')+'</b></div>'+
  '<div><small>ADMINISTRAÇÃO</small><b>'+(record.isSystemAdmin?'Administrador principal':'Por cargo')+'</b></div></div>'+
  '<button class="mf-save" type="submit">Salvar alterações</button></form></div>'+
- '<aside class="mf-hint"><h3>Perfil e permissões</h3><p>Seu codinome é usado para entrar no MafiaCorp. A senha e o cargo não são alterados nesta tela.</p>'+
+ '<aside class="mf-hint"><h3>Perfil e permissões</h3><p>Seu codinome é usado para entrar no ORG 4 Corp. A senha e o cargo não são alterados nesta tela.</p>'+
  '<p>O administrador ou os Líderes 01, 02 e 03 podem atribuir cargos pela seção Painel ADM. A foto é um identificador visual, não um comprovante de missão.</p></aside></div></section>';
 }
 async function compress(file){

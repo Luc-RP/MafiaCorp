@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MafiaCorp | Central da Família</title>
+<title>ORG 4 Corp | Central da Família</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -418,14 +418,14 @@ tbody tr:last-child td{border-bottom:none;}
 </head>
 <body>
 
-<div id="auth-boot" role="status" aria-live="polite"><div class="auth-boot-panel"><strong>MAFIACORP</strong><p id="auth-boot-message">Verificando sua sessão com segurança...</p><button id="auth-boot-retry" type="button" hidden>Tentar reconectar</button></div></div>
+<div id="auth-boot" role="status" aria-live="polite"><div class="auth-boot-panel"><strong>ORG 4 Corp</strong><p id="auth-boot-message">Verificando sua sessão com segurança...</p><button id="auth-boot-retry" type="button" hidden>Tentar reconectar</button></div></div>
 <div id="login-screen" style="display:none">
   <div class="login-grid"></div>
   <div class="login-scan"></div>
   <div class="login-box">
     <div class="login-brand">
-      <div class="mark mc-crest"><span>MC</span></div>
-      <h1>MAFIACORP</h1>
+      <div class="mark mc-crest"><span>ORG 4</span></div>
+      <h1>ORG 4 Corp</h1>
       <div class="sub">БРАТСТВО · ROLEPLAY INTELLIGENCE</div>
     </div>
     <div class="login-restricted">⚠ ACESSO RESTRITO</div>
@@ -456,8 +456,8 @@ tbody tr:last-child td{border-bottom:none;}
   <div class="shell">
     <aside class="sidebar" id="sidebar">
       <div class="sb-brand">
-        <div class="mark mc-crest"><span>MC</span></div>
-        <div class="sb-brand-text"><div class="name">MAFIACORP</div><div class="tag">BLACK SYNDICATE / RP</div></div>
+        <div class="mark mc-crest"><span>ORG 4</span></div>
+        <div class="sb-brand-text"><div class="name">ORG 4 Corp</div><div class="tag">BLACK SYNDICATE / RP</div></div>
       </div>
       <nav class="sb-nav" id="sb-nav"></nav>
       <div class="sb-foot">
@@ -474,7 +474,7 @@ tbody tr:last-child td{border-bottom:none;}
         <div class="crumb" id="crumb"></div>
         <div class="search-wrap">
           <span class="sic">⌕</span>
-          <input type="text" id="global-search" placeholder="Pesquisar na Central MafiaCorp...">
+          <input type="text" id="global-search" placeholder="Pesquisar na Central ORG 4 Corp...">
           <div class="search-results" id="search-results"></div>
         </div>
         <div class="clock" id="clock"></div>
@@ -763,7 +763,7 @@ function navigate(view, params){
   if(CURRENT_USER){try{localStorage.setItem(LAST_VIEW_KEY,JSON.stringify({view:CURRENT_VIEW,params:CURRENT_PARAMS}));}catch(err){console.warn(err);}}
   DOSSIE_TAB = 'overview';
   BULK_SELECT_MODE = {};
-  document.getElementById('crumb').innerHTML = `MAFIACORP <span style="color:var(--grey-400)">//</span> <b>${VIEW_LABELS[view]||view.toUpperCase()}</b>`;
+  document.getElementById('crumb').innerHTML = `ORG 4 Corp <span style="color:var(--grey-400)">//</span> <b>${VIEW_LABELS[view]||view.toUpperCase()}</b>`;
   renderSidebar();
   renderView();
   document.getElementById('view').scrollTop = 0;
@@ -917,7 +917,7 @@ function wireLocalCleanup(){
     const attachmentsCleared=await removeLegacyAttachments();
     navigate('dashboard');
     toast(attachmentsCleared?'Dados locais antigos apagados. Conta central preservada.':
-      'Registros locais zerados, mas os anexos não puderam ser removidos. Feche outras abas do MafiaCorp e tente novamente.',!attachmentsCleared);
+      'Registros locais zerados, mas os anexos não puderam ser removidos. Feche outras abas do ORG 4 Corp e tente novamente.',!attachmentsCleared);
   });
 }
 
@@ -939,7 +939,7 @@ function renderDashboard(){
   return `
   <div class="view-head">
     <div>
-      <div class="view-title">MAFIACORP <span class="n">// COMMAND CENTER</span></div>
+      <div class="view-title">ORG 4 Corp <span class="n">// COMMAND CENTER</span></div>
       <div class="view-sub">Visão geral operacional — atualizado em tempo real</div>
     </div>
   </div>

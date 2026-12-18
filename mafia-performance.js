@@ -108,7 +108,7 @@ function renderView(){
  const p=record.person,s=record.summary;
  const title=esc(p.codename),years=[2026,2027,2028,2029,2030];
  const root=document.getElementById('view');
- root.innerHTML='<section class="perf-shell"><div class="perf-top"><button id="perf-back">‹ Voltar aos integrantes</button><span>MAFIACORP / ANÁLISE DE DESEMPENHO</span></div>'+
+ root.innerHTML='<section class="perf-shell"><div class="perf-top"><button id="perf-back">‹ Voltar aos integrantes</button><span>ORG 4 Corp / ANÁLISE DE DESEMPENHO</span></div>'+
  '<div class="perf-identity"><div class="perf-photo">'+image(p)+'</div><div><small>RELATÓRIO INDIVIDUAL</small><h1>'+title+'</h1>'+
  '<p>'+esc(p.name)+' · '+esc(p.roleLabel||'Integrante')+'</p></div><div class="perf-range">HISTÓRICO DISPONÍVEL<br><strong>01/11/2026 · 31/12/2030</strong></div></div>'+
  '<div class="perf-controls"><label>Ano<select id="perf-year">'+years.map(y=>'<option value="'+y+'" '+(y===year?'selected':'')+'>'+y+'</option>').join('')+'</select></label>'+

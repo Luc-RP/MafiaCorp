@@ -165,7 +165,7 @@ function layout(graph){
 }
 function panelHtml(){
  return '<div class="ig-shell">'+
-  '<div class="ig-heading"><div><div class="ig-kicker">MAFIACORP / INTELIGÊNCIA VISUAL</div><h1>Infográficos</h1><p>Explore relações entre personagens e registros da cidade. Uma rede viva, inspirada na visualização do Obsidian.</p></div>'+
+  '<div class="ig-heading"><div><div class="ig-kicker">ORG 4 Corp / INTELIGÊNCIA VISUAL</div><h1>Infográficos</h1><p>Explore relações entre personagens e registros da cidade. Uma rede viva, inspirada na visualização do Obsidian.</p></div>'+
    '<div class="ig-heading-actions">'+(ctx.canEdit?'<button class="ig-btn ig-emphasis" data-ig="new-note">+ Nova nota</button><button class="ig-btn" data-ig="new-link">+ Criar conexão</button>':'')+'</div></div>'+
   '<div class="ig-toolbar"><div class="ig-switch" role="group" aria-label="Visualização">'+
   '<button class="ig-toggle '+(state.mode==="global"?"active":"")+'" data-ig="global">◉ Visão global</button>'+
@@ -493,42 +493,4 @@ function wire(){
   const value=el("ig-depth-value");if(value)value.textContent=String(state.depth);
   if(state.mode==="focus")refreshGraph(true);
  });
- pointerEvents();
- if(typeof ResizeObserver!=="undefined"){
-  observer=new ResizeObserver(measure);
-  observer.observe(el("ig-stage"));
- }else{
-  window.addEventListener("resize",measure);
-  disposeListeners.push(()=>window.removeEventListener("resize",measure));
- }
- measure();
-}
-function dispose(){
- if(observer){observer.disconnect();observer=null;}
- disposeListeners.forEach(fn=>fn());disposeListeners=[];
- ctx=null;db=null;model=null;state=null;
-}
-function render(database,context,options){
- dispose();
- db=database;ctx=context;prep();
- model=graphData();
- state={
-   enabled:new Set(TYPES),mode:"global",depth:2,query:"",selectedKey:null,focusKey:null,
-   graph:null,width:800,height:520,zoom:1,tx:0,ty:0,pointer:null
- };
- if(options && options.focusKey && model.nodeMap.has(options.focusKey)){
-   state.selectedKey=options.focusKey;state.focusKey=options.focusKey;state.mode="focus";
- }
- const html=panelHtml();
- return html;
-}
-function mount(){
- if(!db||!ctx||!state)return;
- state.graph=graphForView();
- layout(state.graph);
- const degree={};state.graph.edges.forEach(e=>{degree[e.from]=(degree[e.from]||0)+1;degree[e.to]=(degree[e.to]||0)+1;});
- state.graph.nodes.forEach(n=>n.degree=degree[n.key]||0);
- wire();fit();details();
-}
-window.MafiaInfographics={render,mount,dispose,buildGraph:graphData};
-})();
+ pointerEvents()

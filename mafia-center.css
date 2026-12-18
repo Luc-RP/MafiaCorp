@@ -184,12 +184,12 @@ body {font-feature-settings:"ss01";background-image:linear-gradient(90deg,rgba(2
 }
 .mc-crest span,.sb-brand .mark.mc-crest span{
   color:#e6e9ed;
-  font:700 12px Georgia,serif;
+  font:700 10px Georgia,serif;
   letter-spacing:-.03em;
   text-shadow:0 2px 3px #000;
 }
 .login-brand .mark.mc-crest{width:66px;height:76px;border-color:#9ea5ad;}
-.login-brand .mark.mc-crest span{font-size:21px;color:#f0f2f6;}
+.login-brand .mark.mc-crest span{font-size:17px;color:#f0f2f6;}
 .login-brand .mark.mc-crest::before,.login-brand .mark.mc-crest::after{display:none;}
 .sb-group-label{
   color:#787c84;

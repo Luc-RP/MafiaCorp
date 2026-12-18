@@ -36,7 +36,7 @@ function view(){
  }).join(""):'<tr><td colspan="5"><div class="am-empty">Nenhum usuário correspondente aos filtros.</div></td></tr>')+
  '</tbody></table></div>';
  return '<section class="am-shell">'+
- '<div class="am-head"><div class="am-eyebrow">MAFIACORP / CONTROLE DE CONTAS</div><h1>Painel ADM</h1><p>Gerencie perfis e credenciais existentes na base local deste navegador.</p></div>'+
+ '<div class="am-head"><div class="am-eyebrow">ORG 4 Corp / CONTROLE DE CONTAS</div><h1>Painel ADM</h1><p>Gerencie perfis e credenciais existentes na base local deste navegador.</p></div>'+
  '<div class="am-notice"><strong>GERENCIAMENTO LOCAL</strong><p>Este painel não lista contas criadas em outros computadores ou navegadores. Bloquear, excluir ou redefinir uma senha aqui <b>não revoga remotamente</b> o acesso de outra pessoa. Sem servidor central, não existe controle de acesso compartilhado.</p></div>'+
  '<div class="am-stats"><div><small>CONTAS NESTE NAVEGADOR</small><strong>'+users.length+'</strong></div><div><small>HABILITADAS</small><strong>'+active+'</strong></div><div><small>BLOQUEADAS</small><strong>'+blocked+'</strong></div><div><small>ADMINISTRADORES HABILITADOS</small><strong>'+admins+'</strong></div></div>'+
  '<div class="am-panel"><div class="am-panel-bar"><h2>Contas cadastradas</h2>'+eBtn("create","","+ Criar conta","am-primary")+'</div>'+

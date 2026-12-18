@@ -55,7 +55,7 @@ function roleOptions(selected,allowSystemAdmin=false){return currentRoles().filt
 let ctx=null,users=[],search='',filter='all';
 function adminHtml(){
  const active=users.filter(x=>x.isActive).length;
- return '<section class="am-shell"><div class="am-head"><div class="am-eyebrow">MAFIACORP / BANCO CENTRAL AIVEN</div><h1>Painel ADM</h1><p>Contas compartilhadas entre navegadores. Bloqueios e senhas são validados pelo servidor.</p></div>'+
+ return '<section class="am-shell"><div class="am-head"><div class="am-eyebrow">ORG 4 Corp / BANCO CENTRAL AIVEN</div><h1>Painel ADM</h1><p>Contas compartilhadas entre navegadores. Bloqueios e senhas são validados pelo servidor.</p></div>'+
  '<div class="am-stats"><div><small>CONTAS CADASTRADAS</small><strong>'+users.length+'</strong></div><div><small>HABILITADAS</small><strong>'+active+'</strong></div><div><small>BLOQUEADAS</small><strong>'+(users.length-active)+'</strong></div><div><small>ADMINISTRADORES</small><strong>'+users.filter(x=>x.role==='admin'&&x.isActive).length+'</strong></div></div>'+
  '<div class="am-panel"><div class="am-panel-bar"><h2>Perfis no PostgreSQL</h2><button class="am-btn am-primary" data-cloud="create">+ Criar conta</button></div>'+
  '<div class="am-filters"><label>Pesquisar<input id="cloud-search" placeholder="Nome ou codinome" value="'+esc(search)+'"/></label><label>Situação<select id="cloud-filter"><option value="all" '+(filter==='all'?'selected':'')+'>Todas</option><option value="active" '+(filter==='active'?'selected':'')+'>Habilitadas</option><option value="blocked" '+(filter==='blocked'?'selected':'')+'>Bloqueadas</option></select></label></div>'+

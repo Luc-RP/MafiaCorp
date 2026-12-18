@@ -44,7 +44,7 @@ async function api(path=API,method='GET',body){
 }
 function area(){return document.getElementById('view');}
 function valid(){return area() && ctx && (!ctx.isActive||ctx.isActive());}
-function shell(title,sub){return '<section class="org-shell"><header class="org-head"><div><div class="org-kicker">MAFIACORP / CENTRAL DA FAMÍLIA</div><h1>'+title+'</h1><p>'+sub+'</p></div><span class="org-seal">MC <small>COMANDO</small></span></header><div id="org-content"><p class="org-loading">Consultando o banco...</p></div></section>';}
+function shell(title,sub){return '<section class="org-shell"><header class="org-head"><div><div class="org-kicker">ORG 4 Corp / CENTRAL DA FAMÍLIA</div><h1>'+title+'</h1><p>'+sub+'</p></div><span class="org-seal">ORG 4 <small>COMANDO</small></span></header><div id="org-content"><p class="org-loading">Consultando o banco...</p></div></section>';}
 function roleCard(role,extra){
  const users=payload?.members?.filter(m=>m.orgRole===role)||[];
  const def=payload?.roles?.[role];
@@ -101,7 +101,7 @@ function hierarchyGraph(){
   '<div class="org-kicker">CONEXÕES DA ORGANIZAÇÃO</div><h2>Infográfico da hierarquia</h2>'+
   '<p>O mapa usa os cargos e integrantes cadastrados. Clique em um nó para visualizar seus integrantes.</p></div>'+
   '<span>MAPA RP / AO VIVO</span></div>'+
-  '<div class="org-graph-scroll"><svg viewBox="0 0 900 '+h+'" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Mapa visual de relações entre cargos e setores do MafiaCorp">'+
+  '<div class="org-graph-scroll"><svg viewBox="0 0 900 '+h+'" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Mapa visual de relações entre cargos e setores do ORG 4 Corp">'+
   '<defs><linearGradient id="orgSilver" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#262f39"/><stop offset="1" stop-color="#10151b"/></linearGradient></defs>'+
   paths+roleNodes+'</svg></div>'+
   '<div class="org-graph-legend">Ligação hierárquica · Cada nó exibe o cargo e o codinome do ocupante · "Vago" indica cargo disponível</div></section>';

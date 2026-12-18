@@ -126,7 +126,7 @@
     return '<div class="rp-empty"><div class="rp-empty-icon">◎</div><p>'+e(text)+'</p>'+(context.canEdit?btn('+ Novo cadastro','add',kind):'')+'</div>';
   }
   function header(title,subtitle,kind){
-    return '<div class="rp-pagehead"><div><div class="rp-eyebrow">MAFIACORP / ROLEPLAY • FIVEM</div><h1>'+e(title)+'</h1><p>'+e(subtitle)+'</p></div><div class="rp-actions">'+(context.canEdit?btn('+ Novo registro','add',kind,'','rp-primary'):'')+'</div></div>';
+    return '<div class="rp-pagehead"><div><div class="rp-eyebrow">ORG 4 Corp / ROLEPLAY • FIVEM</div><h1>'+e(title)+'</h1><p>'+e(subtitle)+'</p></div><div class="rp-actions">'+(context.canEdit?btn('+ Novo registro','add',kind,'','rp-primary'):'')+'</div></div>';
   }
   function memberRow(x){
     var sub=[x.rank||'SEM PATENTE',x.role||'Função não definida'].join(' • ');
@@ -267,7 +267,7 @@
       }).join(''):empty('Adicione vínculos para construir a rede.','links'))+'</section>';
   }
   function backupView(){
-    return '<div class="rp-pagehead"><div><div class="rp-eyebrow">MAFIACORP / DADOS LOCAIS</div><h1>Backup do RP</h1><p>Exporte e importe cadastros da nova central no mesmo navegador ou em outro dispositivo.</p></div></div>'+
+    return '<div class="rp-pagehead"><div><div class="rp-eyebrow">ORG 4 Corp / DADOS LOCAIS</div><h1>Backup do RP</h1><p>Exporte e importe cadastros da nova central no mesmo navegador ou em outro dispositivo.</p></div></div>'+
     '<div class="rp-card-grid"><section class="rp-profile"><h3>⬇ Exportar dados da central</h3><p class="rp-muted">Inclui equipe RP, missões, metas, locais, conexões, notas e posições do Infográficos. Não inclui senhas, usuários nem investigações legadas.</p>'+btn('Exportar JSON','export','backup','','rp-primary')+'</section>'+
     '<section class="rp-profile"><h3>⬆ Importar backup</h3><p class="rp-muted">Substitui somente os registros da Central RP. Revise o arquivo antes de importar.</p>'+
     '<input type="file" accept=".json,application/json" id="rp-import-input" class="rp-file-input"/>'+btn('Importar arquivo','import','backup','','rp-primary')+'</section></div>';
@@ -414,79 +414,4 @@
             var p=item[1];if(p&&Number.isFinite(p.x)&&Number.isFinite(p.y)&&Math.abs(p.x)<=2000&&Math.abs(p.y)<=2000)restored.graphPositions[item[0]]= {x:p.x,y:p.y};
           });
         }
-        if(!confirm('Substituir os dados da Central RP neste navegador? Faça um backup antes.'))return;
-        context.db.rp=restored;app=restored;
-        await context.saveDB();context.renderView();context.toast('Backup RP importado com sucesso.');
-      }catch(err){context.toast('Falha ao importar: '+err.message,true);}
-    }
-  }
-  function renderGameMap(){
-    if(!window.L){document.getElementById('rp-map-canvas').innerHTML='<div class="rp-empty">Biblioteca Leaflet indisponível. É possível cadastrar locais manualmente na lista.</div>';return;}
-    var L=window.L;
-    var crs=L.extend({},L.CRS.Simple,{
-      projection:L.Projection.LonLat,
-      scale:function(z){return Math.pow(2,z)},
-      zoom:function(s){return Math.log(s)/Math.LN2},
-      transformation:new L.Transformation(.02072,117.3,-.0205,172.8),
-      infinite:true
-    });
-    map=L.map('rp-map-canvas',{crs:crs,zoomControl:true,minZoom:1,maxZoom:6,preferCanvas:true,attributionControl:true});
-    var bounds=L.latLngBounds(map.unproject([0,8192],5),map.unproject([8192,0],5));
-    var tileOpts={tileSize:256,minZoom:0,maxZoom:6,maxNativeZoom:5,bounds:bounds,attribution:'Mapa © Rockstar Games | tiles FiveDock'};
-    var tileLayer=L.tileLayer('https://cdn.fivedock.dev/o/fivedock/maps/styleatlas/{z}/{x}/{y}.jpg',tileOpts).addTo(map);
-    var failures=0,switched=false;
-    tileLayer.on('tileerror',function(){
-      failures++;
-      if(failures>=3&&!switched){
-        switched=true;
-        if(map){
-          map.removeLayer(tileLayer);
-          tileLayer=L.tileLayer('https://assets.fivedock.dev/maps/styleatlas/{z}/{x}/{y}.jpg',tileOpts).addTo(map);
-        }
-      }
-    });
-    map.setMaxBounds(bounds.pad(.12));
-    map.setView([0,0],3);
-    list('locations').forEach(function(loc){
-      if(loc.x===''||loc.y===''||loc.x==null||loc.y==null)return;
-      if(!Number.isFinite(Number(loc.x))||!Number.isFinite(Number(loc.y)))return;
-      var markerKind={
-        'QG DA FAMÍLIA':'headquarters','QG DE FACÇÃO':'shield',
-        'GALPÃO':'warehouse','GARAGEM':'garage','RESIDÊNCIA':'home',
-        'PONTO DE ENCONTRO':'meeting','TERRITÓRIO':'territory'
-      }[loc.kind]||'pin';
-      var tone=loc.kind==='QG DA FAMÍLIA'?'family':loc.kind==='QG DE FACÇÃO'?'rival':loc.kind==='TERRITÓRIO'?'territory':'neutral';
-      var markerHtml='<span class="mc-map-pin '+tone+'"><span class="plate">'+
-        (window.MafiaIcons?window.MafiaIcons.svg(markerKind,'mc-marker-svg'):'◆')+'</span></span>';
-      var icon=L.divIcon({className:'mafia-pin-wrap',html:markerHtml,iconSize:[40,48],iconAnchor:[20,43],popupAnchor:[0,-38]});
-      var marker=L.marker([Number(loc.y),Number(loc.x)],{icon,keyboard:true,title:loc.name});
-      marker.bindPopup('<strong>'+e(loc.name)+'</strong><p>'+e(loc.kind||'LOCAL')+'<br>'+e(loc.district||'')+'</p><code>X: '+e(loc.x)+' Y: '+e(loc.y)+'</code>');
-      marker.addTo(map);
-      if(loc.kind==='TERRITÓRIO'&&safeNumber(loc.radius)>0){
-        L.circle([Number(loc.y),Number(loc.x)],{radius:safeNumber(loc.radius),color:'#b1b6bf',fillOpacity:.1,weight:1.5}).addTo(map);
-      }
-    });
-    if(context.canEdit){
-      map.on('click',function(ev){
-        openForm('locations',null,{x:ev.latlng.lng.toFixed(1),y:ev.latlng.lat.toFixed(1),kind:'PONTO DE ENCONTRO'});
-      });
-    }
-    setTimeout(function(){if(map)map.invalidateSize()},120);
-  }
-  function wire(view,ctx){
-    context=Object.assign(context||{},ctx||{});
-    document.querySelectorAll('[data-rp]').forEach(function(button){
-      button.addEventListener('click',function(){action(button).catch(function(err){console.error(err);context.toast('Falha ao executar ação no painel.',true);});});
-    });
-    document.querySelectorAll('[data-node-key]').forEach(function(el){
-      function open(){
-        var n=nodes().find(function(x){return x.key===el.dataset.nodeKey;});
-        if(n)context.toast(n.kind.toUpperCase()+' · '+n.name);
-      }
-      el.addEventListener('click',open);
-      el.addEventListener('keydown',function(ev){if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();open();}});
-    });
-    if(view==='rp-map')renderGameMap();
-  }
-  window.MafiaCenter={render:render,wire:wire,revision:revision};
-})();
+        if(!confirm('Substituir os dados da Central RP neste navegad

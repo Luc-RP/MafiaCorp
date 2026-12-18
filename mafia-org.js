@@ -44,7 +44,7 @@ async function api(path=API,method='GET',body){
 }
 function area(){return document.getElementById('view');}
 function valid(){return area() && ctx && (!ctx.isActive||ctx.isActive());}
-function shell(title,sub){return '<section class="org-shell"><header class="org-head"><div><div class="org-kicker">ORG 4 Corp / CENTRAL DA FAMÍLIA</div><h1>'+title+'</h1><p>'+sub+'</p></div><span class="org-seal">ORG 4 <small>COMANDO</small></span></header><div id="org-content"><p class="org-loading">Consultando o banco...</p></div></section>';}
+function shell(title,sub){return '<section class="org-shell"><header class="org-head"><div><div class="org-kicker">ORG 4 Corp / CENTRAL DA FAMÍLIA</div><h1>'+title+'</h1><p>'+sub+'</p></div><span class="org-seal" aria-hidden="true"></span></header><div id="org-content"><p class="org-loading">Consultando o banco...</p></div></section>';}
 function roleCard(role,extra){
  const users=payload?.members?.filter(m=>m.orgRole===role)||[];
  const def=payload?.roles?.[role];

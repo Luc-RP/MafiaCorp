@@ -1,6 +1,4 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 72" role="img" aria-label="ORG 4 Corp">
-<defs><linearGradient id="steel" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#fafafa"/><stop offset=".48" stop-color="#7b818b"/><stop offset="1" stop-color="#d3d7dd"/></linearGradient></defs>
-<path d="M32 2 60 12 56 50 32 69 8 50 4 12Z" fill="#0e1012" stroke="url(#steel)" stroke-width="3"/>
-<path d="M32 9 53 16 50 46 32 61 14 46 11 16Z" fill="none" stroke="#777e87" stroke-width="1.5"/>
-<g fill="url(#steel)" font-family="system-ui,sans-serif" font-weight="800" text-anchor="middle"><text x="32" y="32" font-size="13">ORG</text><text x="32" y="49" font-size="18">4</text></g>
+<defs><linearGradient id="rim" x2="1" y2="1"><stop stop-color="#edf1f5"/><stop offset=".55" stop-color="#8994a0"/><stop offset="1" stop-color="#cdd4dc"/></linearGradient><linearGradient id="face" x2="1" y2="1"><stop stop-color="#333c47"/><stop offset="1" stop-color="#10151c"/></linearGradient></defs>
+<path d="M32 2.5 59 13 55 48 32 68.5 9 48 5 13Z" fill="url(#face)" stroke="url(#rim)" stroke-width="3" stroke-linejoin="round"/>
 </svg>

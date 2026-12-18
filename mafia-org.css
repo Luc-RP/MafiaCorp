@@ -121,3 +121,5 @@
 .org-review-queue .org-panel-top{border-bottom-color:#50695a}
 .org-review-empty{font:11px/1.8 var(--font-mono,monospace);color:#adc0b4;padding:16px 18px;max-width:810px}
 .org-review-queue .org-log-table-wrap{max-height:380px;overflow:auto}
+
+.org-seal{background:transparent url('/favicon.svg') center/contain no-repeat;border:0;clip-path:none;}

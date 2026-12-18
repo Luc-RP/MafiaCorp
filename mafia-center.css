@@ -463,3 +463,11 @@ tbody tr:hover{background:#1b1d21;}
 .rp-hero-stamp{letter-spacing:.12em;}
 .rp-map-canvas .leaflet-control-zoom a{color:#eaedf1!important;background:#22262c!important;border-color:#555d68!important;}
 .rp-map-canvas .leaflet-control-zoom a:hover{background:#444b55!important;}
+
+/* The organization name is adjacent to a purely decorative shield. */
+.login-brand .mark.mc-crest,.sb-brand .mark.mc-crest {
+  background:transparent url('/favicon.svg') center/contain no-repeat;
+  border:0;box-shadow:none;clip-path:none;
+}
+.login-brand .mark.mc-crest::before,.login-brand .mark.mc-crest::after,
+.sb-brand .mark.mc-crest::before,.sb-brand .mark.mc-crest::after {content:none;}

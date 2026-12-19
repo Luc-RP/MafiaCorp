@@ -78,3 +78,11 @@
 .am-view-check{display:flex!important;flex-direction:row!important;align-items:center;gap:8px!important;padding:7px 8px;border:1px solid #35414c;color:#b9c5d1;font:10px/1.4 var(--font-mono,monospace)}
 .am-view-check input{width:15px!important;min-height:15px!important;height:15px!important;flex-shrink:0;accent-color:#aabaca}
 .am-modal-fields textarea{background:#0d1014;border:1px solid #53616e;color:#e7ebef;padding:10px;font:11px/1.5 var(--font-mono,monospace);width:100%;resize:vertical}
+
+.am-visibility-field{grid-column:1/-1;display:grid;gap:6px;min-width:0}
+.am-visibility-input{position:relative}
+.am-visibility-input input{padding-right:48px}
+.am-visibility-button{position:absolute;right:1px;top:1px;bottom:1px;display:grid;place-items:center;width:42px;border:0;background:transparent;color:#b9c3cd;cursor:pointer}
+.am-visibility-button:hover,.am-visibility-button:focus-visible{color:#fff}
+.am-visibility-button:focus-visible{outline:2px solid #b8c3d0;outline-offset:-2px}
+.am-visibility-input input[type="text"]+.am-visibility-button .am-eye-slash{display:none}

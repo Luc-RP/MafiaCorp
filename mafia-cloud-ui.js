@@ -89,6 +89,9 @@ function formModal(title,body,submit,label='Salvar'){
  '<button class="am-btn" data-cloud-close type="button">Cancelar</button><button class="am-btn am-primary" type="submit">'+esc(label)+'</button></div></form>');
  document.querySelectorAll('[data-cloud-close]').forEach(b=>b.addEventListener('click',ctx.closeModal));
  const f=document.getElementById('cloud-form');
+ f.querySelectorAll('[data-visibility-label]').forEach(button=>button.addEventListener('click',()=>{
+  toggleVisibility(button,document.getElementById(button.getAttribute('aria-controls')));
+ }));
  f.addEventListener('submit',async event=>{
   event.preventDefault();if(!f.reportValidity())return;
   const button=f.querySelector('[type="submit"]');if(button)button.disabled=true;
@@ -162,18 +165,35 @@ function create(){
   await api(ADMIN,'POST',{name:data.get('name'),codename:data.get('codename'),orgRole:data.get('orgRole'),password:data.get('password')});
  },'Criar usuário');
 }
+function visibilityField(name,label,{value='',masked=true,autocomplete='off',min=3,max=48}={}){
+ const id='cloud-visibility-'+name,type=masked?'password':'text';
+ const action=(masked?'Mostrar ':'Ocultar ')+label.toLocaleLowerCase('pt-BR');
+ return '<div class="am-visibility-field"><label for="'+id+'">'+esc(label)+'</label><div class="am-visibility-input">'+
+ '<input id="'+id+'" name="'+name+'" type="'+type+'" value="'+esc(value)+'" minlength="'+min+'" maxlength="'+max+'" autocomplete="'+autocomplete+'" autocapitalize="none" spellcheck="false" required>'+
+ '<button class="am-visibility-button" type="button" data-visibility-label="'+esc(label.toLocaleLowerCase('pt-BR'))+'" aria-controls="'+id+'" aria-label="'+esc(action)+'" title="'+esc(action)+'">'+
+ '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+
+ '<path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="2.5"/><path class="am-eye-slash" d="m4 4 16 16"/></svg></button></div></div>';
+}
+function toggleVisibility(button,input){
+ if(!input)return;
+ const reveal=input.type==='password';
+ input.type=reveal?'text':'password';
+ const action=(reveal?'Ocultar ':'Mostrar ')+button.dataset.visibilityLabel;
+ button.setAttribute('aria-label',action);
+ button.title=action;
+}
 function changeUsername(u){
  formModal('Editar usuário: '+u.name,
   '<p class="am-inline-warning">O novo usuário será usado nos próximos logins. A senha, o cargo e o histórico não mudam.</p>'+
-  '<label>Nome de usuário<input name="codename" value="'+esc(u.codename)+'" minlength="3" maxlength="48" autocomplete="off" autocapitalize="none" spellcheck="false" required></label>',
+  visibilityField('codename','Nome de usuário',{value:u.codename,masked:false}),
  async data=>{
   await api(ADMIN,'PATCH',{id:u.id,action:'username',codename:String(data.get('codename')||'').trim()});
  },'Salvar usuário');
 }
 function reset(u){
  formModal('Redefinir senha: '+u.codename,'<p class="am-inline-warning">A senha nova será válida imediatamente e todas as sessões antigas serão revogadas. Use pelo menos 3 tipos de caracteres: maiúsculas, minúsculas, números ou símbolos.</p>'+
-  '<label>Nova senha (mín. 8 caracteres)<input name="password" type="password" minlength="8" required></label>'+
-  '<label>Confirme a senha<input name="confirm" type="password" minlength="8" required></label>',
+  visibilityField('password','Nova senha',{autocomplete:'new-password',min:8,max:128})+
+  visibilityField('confirm','Confirmação da senha',{autocomplete:'new-password',min:8,max:128}),
  async data=>{
   if(data.get('password')!==data.get('confirm'))throw new Error('As senhas não coincidem.');
   await api(ADMIN,'PATCH',{id:u.id,action:'resetPassword',password:data.get('password')});

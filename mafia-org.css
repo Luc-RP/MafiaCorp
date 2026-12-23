@@ -123,3 +123,15 @@
 .org-review-queue .org-log-table-wrap{max-height:380px;overflow:auto}
 
 .org-seal{background:transparent url('/favicon.svg') center/contain no-repeat;border:0;clip-path:none;}
+
+/* Vagas individuais da nova hierarquia */
+.org-hierarchy-count{margin:0 0 16px;text-align:center}
+.org-slot-list{display:grid;gap:7px;margin-top:12px}
+.org-slot-wide{margin-top:12px}
+.org-slot-wide .org-slot-list{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
+.org-slot{display:grid;gap:4px;min-width:0;padding:10px 8px;text-align:left;background:#15191f;border:1px solid #4b5968;color:#e8edf3;font:11px/1.4 var(--font-mono,monospace);cursor:pointer;overflow-wrap:anywhere}
+.org-slot span{font-size:10px;color:#b2bfcb}.org-slot strong{font:600 12px var(--font-body,sans-serif)}.org-slot small{color:#c4938f}
+.org-slot.vacant{border-style:dashed;color:#96a6b8;background:#0f1317}
+.org-slot.occupied{border-left:3px solid #8499ab}.org-slot:not(:disabled):hover,.org-slot:not(:disabled):focus-visible{outline:2px solid #b4c4d6;outline-offset:1px}
+.org-slot:disabled{cursor:default;opacity:.8}
+@media(max-width:560px){.org-slot-wide .org-slot-list{grid-template-columns:repeat(2,minmax(0,1fr))}}

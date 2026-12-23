@@ -143,7 +143,9 @@ export async function userFromRequest(req,client=database()){
     LEFT JOIN public.mc_org_roles r ON r.code=a.org_role
     WHERE s.token_hash=$1 AND s.revoked_at IS NULL AND s.expires_at>now()
     AND a.is_active=true AND s.password_revision=a.password_revision LIMIT 1`,[tokenHash(token)]);
-  return result.rows[0]||null;
+  const actor=result.rows[0]||null;
+  if(actor?.org_role==='gerente_geral')actor.role='admin';
+  return actor;
 }
 export async function revokeSession(req,res){
   const token=readCookie(req);

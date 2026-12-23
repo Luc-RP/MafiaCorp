@@ -1,6 +1,6 @@
 /* MafiaCorp QG metas e contribuições: validação e autorização no PostgreSQL. */
 import {database,configured,respond,verifyOrigin,userFromRequest,rateLimit,serverError} from '../server/auth-core.js';
-import {ROLE_DEFS,MISSION_POINTS,MISSION_LABELS,permissionsFor,businessDate} from '../server/org-roles.js';
+import {ROLE_DEFS,MISSION_POINTS,MISSION_LABELS,permissionsFor,businessDate,ensureHierarchyCatalog} from '../server/org-roles.js';
 import {inTransaction,recordEvent} from '../server/event-outbox.js';
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const DATE=/^\d{4}-\d{2}-\d{2}$/;
@@ -64,6 +64,9 @@ export default async function handler(req,res){
   const actor=await userFromRequest(req);
   if(!actor)return respond(res,401,{error:'UNAUTHENTICATED'});
   const db=database(),access=permissionsFor(actor);
+  if(req.method==='GET'){
+    await ensureHierarchyCatalog(db);
+  }
   if(req.method==='GET'){
     const action=String(req.query?.action||'overview');
     if(action==='roles')return respond(res,200,{roles:ROLE_DEFS,permissions:access});

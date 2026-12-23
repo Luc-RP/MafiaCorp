@@ -5,11 +5,11 @@ const API='/api/organization';
 const e=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const TITLES={
  admin_sistema:'Administrador do Sistema',
- lider_01:'Liderança 01',lider_02:'Liderança 02',lider_03:'Liderança 03',
+ lider_01:'Líder 01',lider_02:'Líder 02',lider_03:'Líder 03',
  gerente_geral:'Gerente Geral',gerente_farm:'Gerente de Farm',gerente_acao:'Gerente de Ação',
- estrategista:'Estrategista / Inteligência',logistica:'Logística',elite:'Elite / Operadores',membro:'Membro / Integrante'
+ recrutamento:'Responsável Recrutamentos',estrategista:'Estrategista',inteligencia:'Inteligência',logistica:'Logística',elite:'Elite',membro:'Membro'
 };
-const ACCESS={admin_sistema:100,lider_01:100,lider_02:100,lider_03:100,gerente_geral:90,gerente_farm:65,gerente_acao:65,estrategista:60,logistica:55,elite:40,membro:25};
+const ACCESS={admin_sistema:100,lider_01:100,lider_02:100,lider_03:100,gerente_geral:100,gerente_farm:65,gerente_acao:65,recrutamento:50,estrategista:50,inteligencia:50,logistica:50,elite:50,membro:25};
 const DESCRIPTIONS={
  lider_01:['Definir objetivos e diretrizes','Tomar decisões importantes','Acompanhar Gerente Geral','Aprovar promoções e mudanças','Resolver situações internas'],
  lider_02:['Definir objetivos e diretrizes','Tomar decisões importantes','Acompanhar Gerente Geral','Aprovar promoções e mudanças','Resolver situações internas'],
@@ -17,11 +17,15 @@ const DESCRIPTIONS={
  gerente_geral:['Supervisionar todos os setores','Acompanhar metas','Cobrar resultados dos gerentes','Organizar reuniões e avaliações semanais','Manter comunicação entre os setores'],
  gerente_farm:['Acompanhar 20% por dia ativo','Organizar missões do QG','Incentivar missões do Noia','Acompanhar níveis','Controlar produção e estoque'],
  gerente_acao:['Responsável pela Elite','Organizar ações e dominações RP','Preparar integrantes','Organizar treinamentos e avaliações','Identificar talentos para Elite'],
- estrategista:['Auxiliar no planejamento de operações','Levantar informações relevantes ao RP','Identificar oportunidades','Trabalhar com Gerente de Ação'],
+ recrutamento:['Organizar o recrutamento','Acompanhar novos integrantes'],
+ estrategista:['Planejar operações e estratégias RP','Identificar oportunidades'],
+ inteligencia:['Levantar e analisar informações RP','Apoiar decisões e planejamento'],
  logistica:['Auxiliar recursos e preparação','Dar suporte a Farm e Ação','Organizar disponibilidade de equipamentos e materiais RP'],
  elite:['Grupo especializado aprovado','Participar de treinamentos e ações','Apoiar Gerente de Ação','Ser referência técnica'],
  membro:['Cumprir metas diárias quando ativo','Participar de atividades','Respeitar hierarquia','Evoluir dentro da organização','Contribuir para o RP']
 };
+const SLOTS={lider_01:1,lider_02:1,lider_03:1,gerente_geral:1,recrutamento:1,estrategista:1,inteligencia:1,logistica:1,elite:7,membro:14};
+const LEGACY=['gerente_farm','gerente_acao'];
 const MISSIONS={aeronave:['Aeronave',10],caminhao:['Caminhão',5],submarino:['Submarino',5],cargueiro:['Cargueiro',5]};
 let ctx=null,mode=null,contextKey='',payload=null,selectedDate='',selectedMember='',selectedRole='',busy=false,renderSerial=0;
 function label(role){return payload?.roles?.[role]?.label||TITLES[role]||TITLES.membro;}
@@ -40,7 +44,7 @@ async function api(path=API,method='GET',body){
   RATE_LIMITED:'Muitas solicitações. Aguarde um pouco.',
   INVALID_DATE:'Data inválida.',SERVICE_UNAVAILABLE:'Serviço indisponível.',
   INVALID_PROFILE_OR_PASSWORD:'Confira o nome, codinome e a política de senha.',CODENAME_IN_USE:'Este nome de usuário já está em uso.',
-  ROLE_NOT_FOUND:'Cargo não encontrado.',ROLE_OCCUPIED:'Este cargo de comando já está ocupado.',INVALID_ORIGIN:'Operação bloqueada por verificação de origem.',WEAK_PASSWORD:'A senha não atende à política de segurança.',INVALID_CODENAME:'Informe um usuário válido.',CANNOT_MODIFY_OWN_ACCOUNT:'Você não pode alterar a própria conta nesta tela.',SYSTEM_ADMIN_PROTECTED:'A conta administrativa principal está protegida.',LAST_ADMIN_PROTECTED:'O último administrador ativo está protegido.'
+  ROLE_NOT_FOUND:'Cargo não encontrado.',ROLE_OCCUPIED:'Não há vagas disponíveis nesse cargo.',INVALID_ORIGIN:'Operação bloqueada por verificação de origem.',WEAK_PASSWORD:'A senha não atende à política de segurança.',INVALID_CODENAME:'Informe um usuário válido.',CANNOT_MODIFY_OWN_ACCOUNT:'Você não pode alterar a própria conta nesta tela.',SYSTEM_ADMIN_PROTECTED:'A conta administrativa principal está protegida.',LAST_ADMIN_PROTECTED:'O último administrador ativo está protegido.'
  }[code]||'Falha na operação: '+code);}
  return data;
 }
@@ -49,30 +53,38 @@ function valid(){return area() && ctx && (!ctx.isActive||ctx.isActive());}
 function shell(title,sub){return '<section class="org-shell"><header class="org-head"><div><div class="org-kicker">ORG 4 Corp / CENTRAL DA FAMÍLIA</div><h1>'+title+'</h1><p>'+sub+'</p></div><span class="org-seal" aria-hidden="true"></span></header><div id="org-content"><p class="org-loading">Consultando o banco...</p></div></section>';}
 function roleCard(role,extra){
  const users=payload?.members?.filter(m=>m.orgRole===role)||[];
- const def=payload?.roles?.[role];
- return '<div class="org-role-card '+(extra||'')+'"><div class="org-role-name">'+label(role)+'</div>'+
-  '<div class="org-role-assigned">'+(users.length?users.map(m=>e(m.codename)).join(' · '):'Cargo disponível')+'</div>'+
-  '<div class="org-level">'+(def?.access??ACCESS[role]??25)+'% de acesso</div><ul>'+((DESCRIPTIONS[role]||[def?.summary||'Cargo personalizado']).map(t=>'<li>'+e(t)+'</li>').join(''))+'</ul></div>';
+ const def=payload?.roles?.[role],capacity=SLOTS[role];
+ const count=capacity?Math.max(capacity,users.length):users.length;
+ const slots=Array.from({length:count},(_,i)=>{
+  const member=users[i];
+  const name=member?member.codename:'Vaga disponível';
+  const action=member?'data-org-role="'+e(role)+'"':payload.permissions?.canManageAccounts?'data-org-slot="'+e(role)+'"':'';
+  const edit=member&&payload.permissions?.canManageAccounts&&member.id!==ctx.currentUser.id?'data-org-edit="'+e(member.id)+'"':action;
+  const numbered=capacity>1?' '+String(i+1).padStart(2,'0'):'';
+  return '<button type="button" class="org-slot '+(member?'occupied':'vacant')+'" '+edit+' '+(!edit?'disabled':'')+'><span>'+e(label(role)+numbered)+'</span><strong>'+e(name)+'</strong>'+(member&&!member.active?'<small>Bloqueado</small>':'')+'</button>';
+ }).join('');
+ return '<div class="org-role-card '+(extra||'')+'"><div class="org-role-name">'+e(label(role))+'</div>'+
+  '<div class="org-role-assigned">'+(capacity?users.length+' / '+capacity+' preenchidos':users.length+' integrante(s)')+'</div>'+
+  '<div class="org-level">'+(def?.access??ACCESS[role]??25)+'% de acesso</div><ul>'+((DESCRIPTIONS[role]||[def?.summary||'Cargo personalizado']).map(t=>'<li>'+e(t)+'</li>').join(''))+'</ul>'+
+  '<div class="org-slot-list">'+slots+'</div></div>';
 }
 function customRoleCards(){
- const extra=Object.entries(payload?.roles||{}).filter(([key,def])=>!def.builtin);
+ const extra=Object.entries(payload?.roles||{}).filter(([key,def])=>!def.builtin&&!SLOTS[key]);
  return extra.length?'<div class="org-custom"><h3>Outros cargos da organização</h3><div class="org-grid two">'+
  extra.map(([key])=>roleCard(key)).join('')+'</div></div>':'';
 }
 function hierarchyGraph(){
  const known=[
   ['lider_01',150,75],['lider_02',450,75],['lider_03',750,75],
-  ['gerente_geral',450,185],['gerente_farm',260,300],['gerente_acao',640,300],
-  ['logistica',115,415],['estrategista',785,415],
-  ['membro',260,525],['elite',640,525]
+  ['gerente_geral',450,185],['recrutamento',115,315],['estrategista',340,315],['inteligencia',560,315],['logistica',785,315],
+  ['elite',260,485],['membro',640,485]
  ];
  const extra=Object.entries(payload?.roles||{}).filter(([key,def])=>!def.builtin);
  const nodes=[...known,...extra.map(([code],i)=>[code,125+(i%4)*215,645+Math.floor(i/4)*110])];
  const coords=new Map(nodes.map(([key,x,y])=>[key,{x,y}]));
  const links=[['lider_01','gerente_geral'],['lider_02','gerente_geral'],['lider_03','gerente_geral'],
-  ['gerente_geral','gerente_farm'],['gerente_geral','gerente_acao'],
-  ['gerente_farm','logistica'],['gerente_acao','estrategista'],
-  ['gerente_farm','membro'],['gerente_acao','elite']];
+  ['gerente_geral','recrutamento'],['gerente_geral','estrategista'],['gerente_geral','inteligencia'],['gerente_geral','logistica'],
+  ['gerente_geral','elite'],['gerente_geral','membro']];
  for(const [key] of extra)links.push(['gerente_geral',key]);
  const h=700+Math.max(0,Math.ceil(extra.length/4)-1)*110;
  const paths=links.map(([from,to])=>{
@@ -85,7 +97,7 @@ function hierarchyGraph(){
   const role=payload.roles?.[code]||{label:label(code),access:ACCESS[code]||25};
   const people=(payload.members||[]).filter(m=>m.orgRole===code);
   const member=people[0];
-  const subtitle=people.length?people.map(m=>m.codename).join(' · '):'Vago';
+  const subtitle=SLOTS[code]>1?people.length+'/'+SLOTS[code]+' preenchidos':people.length?people.map(m=>m.codename).join(' · '):'Vago';
   const display=subtitle.length>26?subtitle.slice(0,25)+'…':subtitle;
   const title=role.label.length>22?role.label.slice(0,21)+'…':role.label;
   const avatar=member?.avatarData&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(member.avatarData)?
@@ -109,13 +121,16 @@ function hierarchyGraph(){
   '<div class="org-graph-legend">Ligação hierárquica · Cada nó exibe o cargo e o codinome do ocupante · "Vago" indica cargo disponível</div></section>';
 }
 function hierarchyHtml(){
- return '<div class="org-map"><div class="org-top-label">COMANDO SUPERIOR</div>'+
+ const official=Object.keys(SLOTS),assigned=(payload.members||[]).filter(m=>official.includes(m.orgRole)).length;
+ const vacancies=official.reduce((n,role)=>n+Math.max(0,SLOTS[role]-(payload.members||[]).filter(m=>m.orgRole===role).length),0);
+ const legacy=LEGACY.filter(role=>(payload.members||[]).some(m=>m.orgRole===role));
+ return '<div class="org-map"><div class="org-note org-hierarchy-count"><b>29 postos · '+assigned+' integrantes · '+vacancies+' vagas disponíveis</b></div><div class="org-top-label">COMANDO SUPERIOR</div>'+
   '<div class="org-grid three">'+roleCard('lider_01')+roleCard('lider_02')+roleCard('lider_03')+'</div>'+
   '<div class="org-arrow">↓</div>'+roleCard('gerente_geral','org-wide')+
-  '<div class="org-arrow">↓</div><div class="org-grid two">'+roleCard('gerente_farm','org-farm')+roleCard('gerente_acao','org-action')+'</div>'+
-  '<div class="org-grid two">'+roleCard('logistica')+roleCard('estrategista')+'</div>'+
-  '<div class="org-arrow">↓</div><div class="org-grid two">'+roleCard('elite')+roleCard('membro')+'</div>'+customRoleCards()+'</div>'+
-  '<div class="org-note">Os percentuais representam níveis de acesso por cargo. A Liderança e a administração gerenciam cargos no Painel ADM. O servidor valida as permissões centrais.</div>'+hierarchyGraph()+
+  '<div class="org-arrow">↓</div><div class="org-grid two">'+roleCard('recrutamento')+roleCard('estrategista')+roleCard('inteligencia')+roleCard('logistica')+'</div>'+
+  '<div class="org-arrow">↓</div>'+roleCard('elite','org-slot-wide')+roleCard('membro','org-slot-wide')+
+  (legacy.length?'<div class="org-custom"><h3>Cargos anteriores — integrantes preservados</h3><div class="org-grid two">'+legacy.map(role=>roleCard(role)).join('')+'</div></div>':'')+customRoleCards()+'</div>'+
+  '<div class="org-note">Selecione uma vaga para integrar um novo membro ou mover um integrante existente. Selecione um integrante para editar. Os percentuais representam níveis de acesso por cargo.</div>'+hierarchyGraph()+
   (payload?.permissions?.canManageAccounts?'<section class="org-panel"><div class="org-panel-top"><h2>Integrar membros</h2><button class="org-btn primary" type="button" id="org-add-member">+ Adicionar membro</button></div><div class="org-inner"><p>Cadastre o integrante e atribua seu cargo na organização.</p></div></section>':'');
 }
 function bar(num,total=100){const val=Math.max(0,Math.min(total,Number(num)||0));return '<div class="org-progress"><span style="width:'+Math.round(val/total*100)+'%"></span></div>';}
@@ -241,8 +256,8 @@ async function perform(body){
  catch(err){ctx.toast(err.message,true);}
  finally{setBusy(false);}
 }
-function memberRoleOptions(selected){
- return Object.entries(payload.roles||{}).filter(([code])=>code!=='admin_sistema').map(([code,role])=>'<option value="'+e(code)+'" '+(code===selected?'selected':'')+'>'+e(role.label)+' · '+Number(role.access)+'% acesso</option>').join('');
+function memberRoleOptions(selected,includeLegacy=false){
+ return Object.entries(payload.roles||{}).filter(([code])=>code!=='admin_sistema'&&(!LEGACY.includes(code)||(includeLegacy&&code===selected))).map(([code,role])=>'<option value="'+e(code)+'" '+(code===selected?'selected':'')+'>'+e(role.label)+' · '+Number(role.access)+'% acesso</option>').join('');
 }
 function randomPassword(){
  const bytes=window.crypto.getRandomValues(new Uint8Array(12));
@@ -260,12 +275,13 @@ function credentialModal(context,username,password){
   catch{context.toast('Copie os campos manualmente.',true);}
  });
 }
-function addMember(){
+function addMember(requestedRole){
  if(!payload?.permissions?.canManageAccounts||!valid())return;
  const context=ctx;
  const roles=Object.entries(payload.roles||{}).filter(([code])=>code!=='admin_sistema');
  if(!roles.length)return context.toast('Não foi possível carregar os cargos.',true);
- const options=memberRoleOptions(roles.some(([code])=>code===selectedRole)?selectedRole:'membro');
+ const desired=typeof requestedRole==='string'?requestedRole:selectedRole;
+ const options=memberRoleOptions(roles.some(([code])=>code===desired)&&!LEGACY.includes(desired)?desired:'membro');
  context.openModal('<div class="modal-head"><h3>Adicionar membro</h3><button type="button" class="modal-close" data-org-add-close>×</button></div>'+
   '<form id="org-add-member-form"><div class="modal-body am-modal-fields">'+
   '<label>Nome<input name="name" minlength="2" maxlength="120" required></label>'+
@@ -304,7 +320,7 @@ function editMember(id){
  const context=ctx;
  context.openModal('<div class="modal-head"><h3>Editar membro: '+e(member.name)+'</h3><button type="button" class="modal-close" data-org-edit-close>×</button></div>'+
  '<div class="modal-body am-modal-fields">'+
- '<form id="org-edit-role"><label>Cargo na organização<select name="orgRole" required>'+memberRoleOptions(member.orgRole)+'</select></label><button class="am-btn am-primary" type="submit">Salvar cargo</button></form>'+
+ '<form id="org-edit-role"><label>Cargo na organização<select name="orgRole" required>'+memberRoleOptions(member.orgRole,true)+'</select></label><button class="am-btn am-primary" type="submit">Salvar cargo</button></form>'+
  '<form id="org-edit-login"><label>Usuário de login<input name="codename" value="'+e(member.codename)+'" minlength="3" maxlength="48" autocomplete="off" required></label><button class="am-btn am-primary" type="submit">Salvar usuário</button></form>'+
  '<form id="org-edit-password"><p class="am-inline-warning">Redefinir a senha revoga as sessões anteriores.</p><label>Nova senha<input name="password" type="password" minlength="8" maxlength="128" autocomplete="new-password" required></label><label>Confirmar senha<input name="confirm" type="password" minlength="8" maxlength="128" autocomplete="new-password" required></label><button class="am-btn" type="button" id="org-edit-generate">Gerar senha</button> <button class="am-btn am-primary" type="submit">Redefinir senha</button></form>'+
  '</div><div class="am-modal-actions"><button class="am-btn" type="button" data-org-edit-close>Fechar</button></div>');
@@ -335,7 +351,30 @@ function editMember(id){
   });
  }
 }
+function openSlot(role){
+ if(!payload?.permissions?.canManageAccounts||!SLOTS[role]||!valid())return;
+ const members=payload.members.filter(m=>m.orgRole!==role&&m.id!==ctx.currentUser.id);
+ const context=ctx;
+ context.openModal('<div class="modal-head"><h3>Preencher vaga: '+e(label(role))+'</h3><button class="modal-close" type="button" data-org-slot-close>×</button></div>'+
+ '<div class="modal-body am-modal-fields"><button class="am-btn am-primary" type="button" id="org-slot-create">Cadastrar novo membro</button>'+
+ (members.length?'<form id="org-slot-assign"><label>Vincular integrante existente<select name="account" required><option value="">Selecione</option>'+
+ members.map(m=>'<option value="'+e(m.id)+'">'+e(m.codename)+' · '+e(label(m.orgRole))+'</option>').join('')+'</select></label><button class="am-btn am-primary" type="submit">Mover para este cargo</button></form>':'<p>Nenhum outro integrante disponível para transferência.</p>')+
+ '</div><div class="am-modal-actions"><button type="button" class="am-btn" data-org-slot-close>Cancelar</button></div>');
+ document.querySelectorAll('[data-org-slot-close]').forEach(b=>b.addEventListener('click',context.closeModal));
+ document.getElementById('org-slot-create').addEventListener('click',()=>addMember(role));
+ const form=document.getElementById('org-slot-assign');
+ form?.addEventListener('submit',async event=>{
+  event.preventDefault();if(!form.reportValidity())return;
+  const id=new FormData(form).get('account'),member=members.find(m=>m.id===id),btn=form.querySelector('[type="submit"]');
+  if(!member||btn.disabled)return;
+  if(!window.confirm('Mover '+member.codename+' para '+label(role)+'?'))return;
+  btn.disabled=true;
+  try{await api('/api/admin','PATCH',{id,action:'orgRole',orgRole:role});context.closeModal();context.toast('Cargo atualizado.');if(ctx===context&&valid())await update();}
+  catch(err){context.toast(err.message,true);}finally{btn.disabled=false;}
+ });
+}
 function wire(){
+ document.querySelectorAll('[data-org-slot]').forEach(b=>b.addEventListener('click',()=>openSlot(b.dataset.orgSlot)));
  document.querySelectorAll('[data-org-edit]').forEach(b=>b.addEventListener('click',()=>editMember(b.dataset.orgEdit)));
  const add=document.getElementById('org-add-member');
  if(add)add.addEventListener('click',addMember);

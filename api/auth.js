@@ -2,6 +2,7 @@
 import {database,configured,dbHealth,respond,verifyOrigin,jsonBody,passwordPolicy,
   hashPassword,checkPassword,profile,createSession,userFromRequest,revokeSession,rateLimit,audit,serverError} from '../server/auth-core.js';
 
+import {ensureHierarchyCatalog,lockHierarchyCapacity,roleHasVacancy} from '../server/org-roles.js';
 const CODENAME=/^[\p{L}\p{N}._ -]{3,48}$/u;
 function methodNotAllowed(res,allow){res.setHeader('Allow',allow);respond(res,405,{error:'METHOD_NOT_ALLOWED'});}
 
@@ -19,6 +20,7 @@ export default async function handler(req,res){
      if(req.method!=='GET')return methodNotAllowed(res,'GET');
      const u=await userFromRequest(req);
      if(!u)return respond(res,401,{error:'UNAUTHENTICATED'});
+     await ensureHierarchyCatalog(database());
      return respond(res,200,{user:profile(u)});
    }
    if(action==='register'){
@@ -29,11 +31,17 @@ export default async function handler(req,res){
      if(name.length<2||name.length>120||!CODENAME.test(codename))return respond(res,400,{error:'INVALID_PROFILE'});
      if(!passwordPolicy(password,codename))return respond(res,400,{error:'WEAK_PASSWORD'});
      const passwordHash=await hashPassword(password),db=database();
-     const created=await db.query(`INSERT INTO public.mc_accounts(name,codename,password_hash,role,is_active)
+     const client=await db.connect();let account;
+     try{
+      await client.query('BEGIN');await lockHierarchyCapacity(client);
+      if(!await roleHasVacancy(client,'membro')){await client.query('ROLLBACK');return respond(res,409,{error:'ROLE_OCCUPIED'});}
+      const created=await client.query(`INSERT INTO public.mc_accounts(name,codename,password_hash,role,is_active)
        VALUES($1,$2,$3,'observador',true)
        RETURNING id,name,codename,role,org_role,is_active,created_at,last_login_at,password_revision`,
        [name,codename,passwordHash]);
-     const account=created.rows[0];
+      account=created.rows[0];await client.query('COMMIT');
+     }catch(err){try{await client.query('ROLLBACK')}catch{};throw err}
+     finally{await client.release();}
      await createSession(account,res);
      await audit(account,account,'REGISTER');
      return respond(res,201,{user:profile(account)});
@@ -61,6 +69,8 @@ export default async function handler(req,res){
        return respond(res,401,{error:'INVALID_CREDENTIALS'});
      }
      if(!account.is_active)return respond(res,403,{error:'ACCOUNT_DISABLED'});
+     await ensureHierarchyCatalog(db);
+     if(account.org_role==='gerente_geral')account.role='admin';
      await db.query('UPDATE public.mc_accounts SET failed_signins=0,locked_until=NULL,last_login_at=now() WHERE id=$1',[account.id]);
      account.last_login_at=new Date().toISOString();
      await createSession(account,res);

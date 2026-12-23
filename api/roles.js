@@ -1,6 +1,6 @@
 /* MafiaCorp • catálogo de cargos centralizados e edição de níveis (somente comando). */
 import {database,configured,respond,verifyOrigin,jsonBody,userFromRequest,rateLimit,audit,serverError} from '../server/auth-core.js';
-import {ROLE_DEFS,ASSIGNABLE_VIEWS,permission} from '../server/org-roles.js';
+import {ROLE_DEFS,ASSIGNABLE_VIEWS,permission,ensureHierarchyCatalog} from '../server/org-roles.js';
 const CODE=/^[a-z][a-z0-9_]{2,31}$/;
 const RESERVED=new Set(Object.keys(ROLE_DEFS));
 function info(row){return {code:row.code,label:row.label,section:row.section,summary:row.summary,
@@ -26,6 +26,7 @@ export default async function handler(req,res){
   const actor=await userFromRequest(req);
   if(!actor)return respond(res,401,{error:'UNAUTHENTICATED'});
   const db=database();
+  await ensureHierarchyCatalog(db);
   if(req.method==='GET'){
    const all=await db.query('SELECT code,label,section,summary,access_percent,allowed_views,can_view_all,can_review,can_manage_panel,can_submit,is_builtin FROM public.mc_org_roles ORDER BY is_builtin DESC,access_percent DESC,label ASC');
    return respond(res,200,{roles:all.rows.map(info),catalog:ASSIGNABLE_VIEWS});

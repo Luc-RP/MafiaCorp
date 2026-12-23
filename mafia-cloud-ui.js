@@ -20,7 +20,7 @@ const texts={
   SERVICE_UNAVAILABLE:'O servidor de autenticação está indisponível.',
   LAST_ADMIN_PROTECTED:'O último administrador ativo está protegido.',
   CANNOT_MODIFY_OWN_ACCOUNT:'Você não pode modificar o próprio acesso nesta tela.',
-  ROLE_OCCUPIED:'Este cargo de comando já está ocupado. Escolha outro posto ou altere o responsável atual.',
+  ROLE_OCCUPIED:'Não há vagas disponíveis nesse cargo. Escolha outro posto ou altere o responsável atual.',
   ACCOUNT_HAS_HISTORY:'Este integrante possui histórico de missões. Bloqueie a conta para preservar os comprovantes; a exclusão definitiva ficará para a política de retenção.',
   SYSTEM_ADMIN_PROTECTED:'A conta administrativa principal é protegida.',
   ROLE_NOT_FOUND:'Cargo não encontrado.',
@@ -45,13 +45,13 @@ function me(){return api(API+'?action=me');}
 function logout(){return api(API+'?action=logout','POST',{});}
 function safeDate(s){if(!s)return 'Nunca';const d=new Date(s);return Number.isNaN(d.getTime())?'—':d.toLocaleString('pt-BR');}
 const ROLE={admin:'Administrador',chefe:'Chefe',investigador:'Investigador',observador:'Observador'};
-const ORG_ROLE={admin_sistema:'Administrador do Sistema',lider_01:'Liderança 01',lider_02:'Liderança 02',lider_03:'Liderança 03',gerente_geral:'Gerente Geral',gerente_farm:'Gerente de Farm',gerente_acao:'Gerente de Ação',estrategista:'Estrategista / Inteligência',logistica:'Logística',elite:'Elite / Operadores',membro:'Membro / Integrante'};
-const ORG_ACCESS={admin_sistema:100,lider_01:100,lider_02:100,lider_03:100,gerente_geral:90,gerente_farm:65,gerente_acao:65,estrategista:60,logistica:55,elite:40,membro:25};
+const ORG_ROLE={admin_sistema:'Administrador do Sistema',lider_01:'Líder 01',lider_02:'Líder 02',lider_03:'Líder 03',gerente_geral:'Gerente Geral',gerente_farm:'Gerente de Farm',gerente_acao:'Gerente de Ação',recrutamento:'Responsável Recrutamentos',inteligencia:'Inteligência',estrategista:'Estrategista',logistica:'Logística',elite:'Elite',membro:'Membro'};
+const ORG_ACCESS={admin_sistema:100,lider_01:100,lider_02:100,lider_03:100,gerente_geral:100,gerente_farm:65,gerente_acao:65,recrutamento:50,inteligencia:50,estrategista:50,logistica:50,elite:50,membro:25};
 let orgRoles=[],roleCatalog=[];
 function currentRoles(){return orgRoles.length?orgRoles:Object.entries(ORG_ROLE).map(([code,label])=>({code,label,accessPercent:ORG_ACCESS[code],builtin:true}));}
 function roleName(code){return currentRoles().find(r=>r.code===code)?.label||ORG_ROLE[code]||code||'Integrante';}
 function rolePercent(code){return currentRoles().find(r=>r.code===code)?.accessPercent??ORG_ACCESS[code]??25;}
-function roleOptions(selected,allowSystemAdmin=false){return currentRoles().filter(r=>allowSystemAdmin||r.code!=='admin_sistema').map(r=>'<option value="'+esc(r.code)+'" '+(selected===r.code?'selected':'')+'>'+esc(r.label)+' · '+Number(r.accessPercent)+'% acesso</option>').join('');}
+function roleOptions(selected,allowSystemAdmin=false){return currentRoles().filter(r=>(allowSystemAdmin||r.code!=='admin_sistema')&&(!['gerente_farm','gerente_acao'].includes(r.code)||r.code===selected)).map(r=>'<option value="'+esc(r.code)+'" '+(selected===r.code?'selected':'')+'>'+esc(r.label)+' · '+Number(r.accessPercent)+'% acesso</option>').join('');}
 
 let ctx=null,users=[],search='',filter='all';
 function adminHtml(){
@@ -109,7 +109,7 @@ function roleManagerHtml(){
  const rows=currentRoles().filter(r=>r.code!=='admin_sistema');
  return '<section class="am-panel am-role-panel"><div class="am-panel-bar"><h2>Catálogo de cargos</h2>'+
  '<button class="am-btn am-primary" data-cloud="roleCreate">+ Criar cargo</button></div>'+
- '<p class="am-role-intro">Lideranças e administrador possuem 100% de acesso. Cargos personalizados têm permissões configuráveis, sem poderes de administrar contas.</p>'+
+ '<p class="am-role-intro">Líderes, Gerente Geral e administrador possuem 100% de acesso. Cargos personalizados têm permissões configuráveis, sem poderes de administrar contas.</p>'+
  '<div class="am-role-list">'+rows.map(r=>'<article class="am-role-item"><div><b>'+esc(r.label)+'</b>'+
  '<small>'+esc(r.section||'Setores')+' · '+Number(r.accessPercent)+'% acesso</small>'+
  '<small>'+esc(r.summary||'Cargo da organização')+'</small></div>'+

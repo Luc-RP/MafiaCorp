@@ -38,7 +38,9 @@ async function api(path=API,method='GET',body){
   NOT_PENDING_OR_NOT_ALLOWED:'A entrega já foi analisada ou não está disponível para sua conferência.',
   PANEL_BELOW_100:'O painel precisa atingir 100% aprovado.',
   RATE_LIMITED:'Muitas solicitações. Aguarde um pouco.',
-  INVALID_DATE:'Data inválida.',SERVICE_UNAVAILABLE:'Serviço indisponível.'
+  INVALID_DATE:'Data inválida.',SERVICE_UNAVAILABLE:'Serviço indisponível.',
+  INVALID_PROFILE_OR_PASSWORD:'Confira o nome, codinome e a política de senha.',CODENAME_IN_USE:'Este nome de usuário já está em uso.',
+  ROLE_NOT_FOUND:'Cargo não encontrado.',ROLE_OCCUPIED:'Este cargo de comando já está ocupado.',INVALID_ORIGIN:'Operação bloqueada por verificação de origem.'
  }[code]||'Falha na operação: '+code);}
  return data;
 }
@@ -113,7 +115,8 @@ function hierarchyHtml(){
   '<div class="org-arrow">↓</div><div class="org-grid two">'+roleCard('gerente_farm','org-farm')+roleCard('gerente_acao','org-action')+'</div>'+
   '<div class="org-grid two">'+roleCard('logistica')+roleCard('estrategista')+'</div>'+
   '<div class="org-arrow">↓</div><div class="org-grid two">'+roleCard('elite')+roleCard('membro')+'</div>'+customRoleCards()+'</div>'+
-  '<div class="org-note">Os percentuais representam níveis de acesso por cargo. A Liderança e a administração gerenciam cargos no Painel ADM. O servidor valida as permissões centrais.</div>'+hierarchyGraph();
+  '<div class="org-note">Os percentuais representam níveis de acesso por cargo. A Liderança e a administração gerenciam cargos no Painel ADM. O servidor valida as permissões centrais.</div>'+hierarchyGraph()+
+  (payload?.permissions?.canManageAccounts?'<section class="org-panel"><div class="org-panel-top"><h2>Integrar membros</h2><button class="org-btn primary" type="button" id="org-add-member">+ Adicionar membro</button></div><div class="org-inner"><p>Cadastre o integrante e atribua seu cargo na organização.</p></div></section>':'');
 }
 function bar(num,total=100){const val=Math.max(0,Math.min(total,Number(num)||0));return '<div class="org-progress"><span style="width:'+Math.round(val/total*100)+'%"></span></div>';}
 function badge(text,cls=''){return '<span class="org-badge '+cls+'">'+e(text)+'</span>';}
@@ -238,7 +241,42 @@ async function perform(body){
  catch(err){ctx.toast(err.message,true);}
  finally{setBusy(false);}
 }
+function addMember(){
+ if(!payload?.permissions?.canManageAccounts||!valid())return;
+ const context=ctx;
+ const roles=Object.entries(payload.roles||{}).filter(([code])=>code!=='admin_sistema');
+ if(!roles.length)return context.toast('Não foi possível carregar os cargos.',true);
+ const options=roles.map(([code,role])=>'<option value="'+e(code)+'" '+(code==='membro'?'selected':'')+'>'+e(role.label)+' · '+Number(role.access)+'% acesso</option>').join('');
+ context.openModal('<div class="modal-head"><h3>Adicionar membro</h3><button type="button" class="modal-close" data-org-add-close>×</button></div>'+
+  '<form id="org-add-member-form"><div class="modal-body am-modal-fields">'+
+  '<label>Nome<input name="name" minlength="2" maxlength="120" required></label>'+
+  '<label>Codinome de acesso<input name="codename" minlength="3" maxlength="48" autocomplete="off" required></label>'+
+  '<label>Cargo na organização<select name="orgRole" required>'+options+'</select></label>'+
+  '<label>Senha inicial<input name="password" type="password" minlength="8" maxlength="128" autocomplete="new-password" required></label>'+
+  '<label>Confirmar senha<input name="confirm" type="password" minlength="8" maxlength="128" autocomplete="new-password" required></label>'+
+  '<p class="am-inline-warning">Use pelo menos 3 tipos de caracteres: maiúsculas, minúsculas, números ou símbolos.</p>'+
+  '</div><div class="am-modal-actions"><button class="am-btn" data-org-add-close type="button">Cancelar</button><button class="am-btn am-primary" type="submit">Adicionar membro</button></div></form>');
+ document.querySelectorAll('[data-org-add-close]').forEach(b=>b.addEventListener('click',context.closeModal));
+ const form=document.getElementById('org-add-member-form');
+ form.addEventListener('submit',async event=>{
+  event.preventDefault();if(!form.reportValidity())return;
+  const data=new FormData(form),button=form.querySelector('[type="submit"]');
+  if(button.disabled)return;
+  if(data.get('password')!==data.get('confirm'))return context.toast('As senhas não coincidem.',true);
+  button.disabled=true;
+  try{
+   const result=await api('/api/admin','POST',{name:data.get('name'),codename:data.get('codename'),orgRole:data.get('orgRole'),password:data.get('password')});
+   if(!result.user)throw Error('Cadastro não confirmado pelo servidor.');
+   if(document.getElementById('org-add-member-form')===form)context.closeModal();
+   context.toast('Membro integrado à organização.');
+   if(ctx===context&&valid())await update();
+  }catch(err){context.toast(err.message||'Falha ao cadastrar membro.',true);}
+  finally{button.disabled=false;}
+ });
+}
 function wire(){
+ const add=document.getElementById('org-add-member');
+ if(add)add.addEventListener('click',addMember);
  document.querySelectorAll('[data-org-role]').forEach(b=>{
    const open=()=>ctx.navigate('roster',{orgRole:b.dataset.orgRole});
    b.addEventListener('click',open);

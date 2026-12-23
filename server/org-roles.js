@@ -16,8 +16,8 @@ export const ROLE_DEFS={
 };
 export const MISSION_POINTS={aeronave:10,caminhao:5,submarino:5,cargueiro:5};
 export const MISSION_LABELS={aeronave:'Aeronave',caminhao:'Caminhão',submarino:'Submarino',cargueiro:'Cargueiro'};
-const FULL=['perfil','dashboard','hierarquia','contribuicoes','roster','rp-members','rp-missions','rp-goals','rp-map','rp-locations','rp-network','infographics','rp-backup','investigations','suspects','vehicles','addresses','contacts','associates','factions','evidence','operations','team','admin','reports','connections','audit','cleanup-local'];
-const COMMON=['perfil','dashboard','hierarquia','contribuicoes','roster'];
+const FULL=['identidade-visual','perfil','dashboard','hierarquia','contribuicoes','roster','rp-members','rp-missions','rp-goals','rp-map','rp-locations','rp-network','infographics','rp-backup','investigations','suspects','vehicles','addresses','contacts','associates','factions','evidence','operations','team','admin','reports','connections','audit','cleanup-local'];
+const COMMON=['identidade-visual','perfil','dashboard','hierarquia','contribuicoes','roster'];
 const views={
  admin_sistema:FULL,
  lider_01:FULL,lider_02:FULL,lider_03:FULL,
@@ -47,7 +47,7 @@ export function permissionsFor(user){
  const systemAdmin=Boolean(user&&user.is_system_admin);
  let viewsForRole=def?views[role]:custom&&Array.isArray(user.role_views)?
     user.role_views.filter(v=>ASSIGNABLE_VIEWS.includes(v)):COMMON;
- viewsForRole=Array.from(new Set(['perfil','dashboard','hierarquia','roster','contribuicoes',...viewsForRole]));
+ viewsForRole=Array.from(new Set(['identidade-visual','perfil','dashboard','hierarquia','roster','contribuicoes',...viewsForRole]));
  const access=def?def.access:custom?Math.max(0,Math.min(95,Number(user.role_access)||25)):25;
  const label=def?.label||user?.role_label||'Integrante';
  const section=def?.section||user?.role_section||'Setores';

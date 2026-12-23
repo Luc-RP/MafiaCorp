@@ -1,0 +1,39 @@
+/* ORG 4 Corp — referências visuais, identidade Obsidian Silver */
+.id-shell .org-head{margin-bottom:20px}
+.id-tools{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 20px}
+.id-tabs{display:flex;gap:8px}
+.id-readonly{font:11px var(--font-mono,monospace);color:#a4b1c0}
+.id-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:18px;align-items:start}
+.id-card{border:1px solid #48525e;background:linear-gradient(140deg,#181d23,#0c0f13);padding:17px;box-shadow:0 8px 24px #0004;min-width:0}
+.id-card-top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+.id-card-top small{display:block;color:#98a6b6;text-transform:uppercase;font:10px var(--font-mono,monospace);letter-spacing:.1em}
+.id-card h2{font:600 21px/1.3 Georgia,serif;color:#edf2f6;overflow-wrap:anywhere;margin-top:5px}
+.id-pictures{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:start;margin-bottom:16px}
+.id-photo{display:flex;position:relative;flex-direction:column;justify-content:center;align-items:center;background:#080a0d;border:1px solid #45515e;color:#aab8c7;width:100%;min-height:120px;min-width:0;overflow:hidden}
+.id-photo img{width:100%;height:auto;max-height:500px;object-fit:contain;display:block}
+.id-photo-open span{font:10px var(--font-mono,monospace);padding:5px 8px;background:#11151a;align-self:stretch;text-align:center}
+.id-photo-open:hover,.id-photo-open:focus-visible{border-color:#b6c5d6}
+.id-placeholder{aspect-ratio:9/16;max-height:300px;border-style:dashed;gap:6px;font:11px var(--font-mono,monospace)}
+.id-placeholder small{color:#758596;text-align:center}
+.id-data{margin:10px 0 0;padding:11px 12px;border:1px solid #333d49;background:#0b0f13}
+.id-field-top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px}
+.id-field-top small{color:#a2b1c1;font:10px var(--font-mono,monospace);text-transform:uppercase;letter-spacing:.07em}
+.id-value{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5;color:#e2e8ee;font:13px/1.6 var(--font-body,sans-serif);user-select:text}
+.id-code{font:12px/1.6 var(--font-mono,monospace);color:#d7e6f1}
+.id-empty{grid-column:1/-1;padding:40px 20px;border:1px dashed #596573;color:#aebbc9;text-align:center;background:#10151a}
+.id-empty h2{font:600 20px Georgia,serif;color:#e3eaf0;margin-bottom:10px}
+.id-enlarged{display:flex;justify-content:center;align-items:center;max-height:75vh;overflow:auto;padding:12px;background:#090b0e}
+.id-enlarged img{max-width:100%;max-height:70vh;object-fit:contain}
+.id-form-fields{display:grid;gap:13px}
+.id-form-fields label{display:grid;gap:5px;color:#bbc6d2;font:11px/1.5 var(--font-mono,monospace)}
+.id-form-fields input:not([type=checkbox]),.id-form-fields textarea,.id-form-fields select{width:100%;min-width:0;background:#0d1014;border:1px solid #53616e;padding:9px;color:#e7ebef;font:13px/1.5 var(--font-mono,monospace);box-sizing:border-box}
+.id-form-fields textarea{resize:vertical}
+.id-form-fields small{color:#a2aebe}
+.id-upload-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.id-upload{border:1px solid #3d4854;padding:9px;min-width:0;display:grid;gap:8px;align-content:start}
+.id-upload-preview{display:grid;place-items:center;min-height:122px;background:#090b0f;border:1px dashed #566373;color:#a7b3c0;text-align:center;padding:4px}
+.id-upload-preview img{max-width:100%;max-height:180px;object-fit:contain}
+.id-upload-preview small{display:block}
+.id-remove{display:flex!important;align-items:center;gap:6px}
+#id-error{font:11px/1.5 var(--font-mono,monospace);color:#e8b0b2;min-height:1em}
+@media(max-width:560px){.id-card{padding:11px}.id-pictures{gap:6px}.id-upload-grid{grid-template-columns:1fr}.id-upload-preview img{max-height:200px}}

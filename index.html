@@ -413,6 +413,7 @@ tbody tr:last-child td{border-bottom:none;}
 <link rel="stylesheet" href="/mafia-admin.css">
 <link rel="stylesheet" href="/mafia-cloud-ui.css">
 <link rel="stylesheet" href="/mafia-org.css">
+<link rel="stylesheet" href="/mafia-identity.css">
 <link rel="stylesheet" href="/mafia-profile.css">
 <link rel="stylesheet" href="/mafia-performance.css">
 </head>
@@ -495,6 +496,7 @@ tbody tr:last-child td{border-bottom:none;}
 <script src="/mafia-admin.js"></script>
 <script src="/mafia-cloud-ui.js"></script>
 <script src="/mafia-org.js"></script>
+<script src="/mafia-identity.js"></script>
 <script src="/mafia-profile.js"></script>
 <script src="/mafia-performance.js"></script>
 <script>
@@ -701,6 +703,7 @@ const NAV = [
   {group:'CENTRAL DA FAMÍLIA', items:[
     {id:'dashboard', label:'Central operacional', icon:'◈'},
     {id:'hierarquia', label:'Hierarquia e cargos', icon:'⚑'},
+    {id:'identidade-visual', label:'Identidade visual', icon:'◇'},
     {id:'roster', label:'Integrantes e perfis', icon:'♟'},
     {id:'contribuicoes', label:'Metas e contribuições', icon:'▥'},
     {id:'rp-members', label:'Membros da máfia', icon:'♟'},
@@ -733,7 +736,7 @@ const NAV = [
     {id:'cleanup-local', label:'Limpar dados antigos', icon:'⌫'},
   ]},
 ];
-const VIEW_LABELS = {'member-performance':'DESEMPENHO INDIVIDUAL',perfil:'MEU PERFIL',hierarquia:'HIERARQUIA DA ORGANIZAÇÃO',roster:'INTEGRANTES E RESULTADOS',contribuicoes:'METAS E CONTRIBUIÇÕES','cleanup-local':'LIMPEZA DE DADOS LOCAIS',admin:'PAINEL ADMINISTRATIVO',infographics:'INFOGRÁFICOS','rp-members':'MEMBROS DA FAMÍLIA','rp-missions':'MISSÕES E CONTRATOS','rp-goals':'METAS','rp-map':'MAPA GTA V','rp-locations':'LOCAIS E QGS','rp-network':'MAPA DE CONEXÕES','rp-backup':'BACKUP DA CENTRAL',dashboard:'CENTRAL OPERACIONAL', investigations:'INVESTIGAÇÕES', suspects:'INVESTIGADOS', vehicles:'VEÍCULOS', addresses:'LOCAIS', contacts:'CONTATOS', associates:'ASSOCIADOS', factions:'FACÇÕES', evidence:'CENTRAL DE EVIDÊNCIAS', operations:'OPERAÇÕES', team:'EQUIPE INVESTIGATIVA', reports:'RELATÓRIOS', connections:'CONNECTION MAP', audit:'AUDITORIA'};
+const VIEW_LABELS = {'identidade-visual':'IDENTIDADE VISUAL','member-performance':'DESEMPENHO INDIVIDUAL',perfil:'MEU PERFIL',hierarquia:'HIERARQUIA DA ORGANIZAÇÃO',roster:'INTEGRANTES E RESULTADOS',contribuicoes:'METAS E CONTRIBUIÇÕES','cleanup-local':'LIMPEZA DE DADOS LOCAIS',admin:'PAINEL ADMINISTRATIVO',infographics:'INFOGRÁFICOS','rp-members':'MEMBROS DA FAMÍLIA','rp-missions':'MISSÕES E CONTRATOS','rp-goals':'METAS','rp-map':'MAPA GTA V','rp-locations':'LOCAIS E QGS','rp-network':'MAPA DE CONEXÕES','rp-backup':'BACKUP DA CENTRAL',dashboard:'CENTRAL OPERACIONAL', investigations:'INVESTIGAÇÕES', suspects:'INVESTIGADOS', vehicles:'VEÍCULOS', addresses:'LOCAIS', contacts:'CONTATOS', associates:'ASSOCIADOS', factions:'FACÇÕES', evidence:'CENTRAL DE EVIDÊNCIAS', operations:'OPERAÇÕES', team:'EQUIPE INVESTIGATIVA', reports:'RELATÓRIOS', connections:'CONNECTION MAP', audit:'AUDITORIA'};
 
 function renderSidebar(){
   const nav = document.getElementById('sb-nav');
@@ -779,6 +782,10 @@ function tickClock(){
 function renderView(){
   const v = document.getElementById('view');
   if(CURRENT_USER&&!hasViewAccess(CURRENT_VIEW)){navigate('dashboard');return;}
+  if(CURRENT_VIEW==='identidade-visual'&&window.MafiaIdentity){
+    window.MafiaIdentity.render({currentUser:CURRENT_USER,openModal,closeModal,toast,isActive:()=>CURRENT_VIEW==='identidade-visual'});
+    return;
+  }
   if(CURRENT_VIEW==='perfil'&&window.MafiaProfile){
     window.MafiaProfile.render({
       currentUser:CURRENT_USER,isActive:()=>CURRENT_VIEW==='perfil',toast,

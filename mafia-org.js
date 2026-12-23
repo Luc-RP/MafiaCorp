@@ -40,7 +40,7 @@ async function api(path=API,method='GET',body){
   RATE_LIMITED:'Muitas solicitações. Aguarde um pouco.',
   INVALID_DATE:'Data inválida.',SERVICE_UNAVAILABLE:'Serviço indisponível.',
   INVALID_PROFILE_OR_PASSWORD:'Confira o nome, codinome e a política de senha.',CODENAME_IN_USE:'Este nome de usuário já está em uso.',
-  ROLE_NOT_FOUND:'Cargo não encontrado.',ROLE_OCCUPIED:'Este cargo de comando já está ocupado.',INVALID_ORIGIN:'Operação bloqueada por verificação de origem.'
+  ROLE_NOT_FOUND:'Cargo não encontrado.',ROLE_OCCUPIED:'Este cargo de comando já está ocupado.',INVALID_ORIGIN:'Operação bloqueada por verificação de origem.',WEAK_PASSWORD:'A senha não atende à política de segurança.',INVALID_CODENAME:'Informe um usuário válido.',CANNOT_MODIFY_OWN_ACCOUNT:'Você não pode alterar a própria conta nesta tela.',SYSTEM_ADMIN_PROTECTED:'A conta administrativa principal está protegida.',LAST_ADMIN_PROTECTED:'O último administrador ativo está protegido.'
  }[code]||'Falha na operação: '+code);}
  return data;
 }
@@ -133,7 +133,7 @@ function overall(){
 }
 function membersHtml(){
  let members=(payload.members||[]).filter(m=>!selectedRole||m.orgRole===selectedRole);
- return '<section class="org-panel"><div class="org-panel-top"><h2>Integrantes e contribuições</h2><span>'+members.length+' perfis registrados'+(selectedRole?' · '+e(label(selectedRole)):'')+'</span></div>'+
+ return '<section class="org-panel"><div class="org-panel-top"><h2>Integrantes e contribuições</h2><span>'+members.length+' perfis registrados'+(selectedRole?' · '+e(label(selectedRole)):'')+'</span>'+ (payload.permissions?.canManageAccounts?'<button class="org-btn primary" id="org-add-member" type="button">+ Adicionar membro</button>':'')+'</div>'+
  '<div class="org-member-grid">'+(members.length?members.map(m=>{
   const isMine=m.id===ctx.currentUser.id;
   const score=m.approved===null?'Privado':m.approved+'%';
@@ -142,7 +142,7 @@ function membersHtml(){
    '<div class="org-member-points"><strong>'+score+'</strong><span>'+(m.pending===null?'Contribuição pessoal':m.pending+'% pendente')+'</span></div>'+
    (m.approved!==null?bar(m.approved,20):'')+
    '<div class="org-member-foot">'+badge(m.activeToday?'Ativo no dia':'Sem atividade marcada',m.activeToday?'green':'')+
-   ((payload.permissions.canViewAll||isMine)?'<button data-org-member="'+e(m.id)+'">Ver log / prints</button><button data-org-performance="'+e(m.id)+'">Desempenho</button>':'')+'</div></div>';
+   ((payload.permissions.canViewAll||isMine)?'<button data-org-member="'+e(m.id)+'">Ver log / prints</button><button data-org-performance="'+e(m.id)+'">Desempenho</button>':'')+(payload.permissions?.canManageAccounts&&!isMine?'<button type="button" data-org-edit="'+e(m.id)+'">Editar membro</button>':'')+'</div></div>';
  }).join(''):'<p class="org-empty">Nenhuma conta central cadastrada.</p>')+'</div></section>';
 }
 function missionsHtml(){
@@ -241,12 +241,31 @@ async function perform(body){
  catch(err){ctx.toast(err.message,true);}
  finally{setBusy(false);}
 }
+function memberRoleOptions(selected){
+ return Object.entries(payload.roles||{}).filter(([code])=>code!=='admin_sistema').map(([code,role])=>'<option value="'+e(code)+'" '+(code===selected?'selected':'')+'>'+e(role.label)+' · '+Number(role.access)+'% acesso</option>').join('');
+}
+function randomPassword(){
+ const bytes=window.crypto.getRandomValues(new Uint8Array(12));
+ return 'Aa!'+Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
+}
+function credentialModal(context,username,password){
+ context.openModal('<div class="modal-head"><h3>Dados de acesso do membro</h3><button type="button" class="modal-close" data-org-credential-close>×</button></div>'+
+ '<div class="modal-body am-modal-fields"><p class="am-inline-warning">Compartilhe os dados somente com o integrante. A senha não poderá ser recuperada nesta tela após fechar.</p>'+
+ '<label>Usuário<input id="org-created-login" readonly value="'+e(username)+'"></label>'+
+ '<label>Senha inicial<input id="org-created-password" readonly value="'+e(password)+'"></label>'+
+ '</div><div class="am-modal-actions"><button class="am-btn" data-org-credential-close>Fechar</button><button class="am-btn am-primary" id="org-copy-credentials">Copiar login e senha</button></div>');
+ document.querySelectorAll('[data-org-credential-close]').forEach(b=>b.addEventListener('click',context.closeModal));
+ document.getElementById('org-copy-credentials')?.addEventListener('click',async()=>{
+  try{await navigator.clipboard.writeText('Site: '+location.origin+'\nLogin: '+username+'\nSenha inicial: '+password);context.toast('Dados copiados.');}
+  catch{context.toast('Copie os campos manualmente.',true);}
+ });
+}
 function addMember(){
  if(!payload?.permissions?.canManageAccounts||!valid())return;
  const context=ctx;
  const roles=Object.entries(payload.roles||{}).filter(([code])=>code!=='admin_sistema');
  if(!roles.length)return context.toast('Não foi possível carregar os cargos.',true);
- const options=roles.map(([code,role])=>'<option value="'+e(code)+'" '+(code==='membro'?'selected':'')+'>'+e(role.label)+' · '+Number(role.access)+'% acesso</option>').join('');
+ const options=memberRoleOptions(roles.some(([code])=>code===selectedRole)?selectedRole:'membro');
  context.openModal('<div class="modal-head"><h3>Adicionar membro</h3><button type="button" class="modal-close" data-org-add-close>×</button></div>'+
   '<form id="org-add-member-form"><div class="modal-body am-modal-fields">'+
   '<label>Nome<input name="name" minlength="2" maxlength="120" required></label>'+
@@ -254,10 +273,15 @@ function addMember(){
   '<label>Cargo na organização<select name="orgRole" required>'+options+'</select></label>'+
   '<label>Senha inicial<input name="password" type="password" minlength="8" maxlength="128" autocomplete="new-password" required></label>'+
   '<label>Confirmar senha<input name="confirm" type="password" minlength="8" maxlength="128" autocomplete="new-password" required></label>'+
-  '<p class="am-inline-warning">Use pelo menos 3 tipos de caracteres: maiúsculas, minúsculas, números ou símbolos.</p>'+
+  '<button class="am-btn" id="org-generate-password" type="button">Gerar senha inicial</button><p class="am-inline-warning">Use pelo menos 3 tipos de caracteres: maiúsculas, minúsculas, números ou símbolos.</p>'+
   '</div><div class="am-modal-actions"><button class="am-btn" data-org-add-close type="button">Cancelar</button><button class="am-btn am-primary" type="submit">Adicionar membro</button></div></form>');
  document.querySelectorAll('[data-org-add-close]').forEach(b=>b.addEventListener('click',context.closeModal));
  const form=document.getElementById('org-add-member-form');
+ document.getElementById('org-generate-password')?.addEventListener('click',()=>{
+  const pass=randomPassword();
+  const p=form.elements.namedItem('password'),c=form.elements.namedItem('confirm');
+  p.value=c.value=pass;p.type='text';c.type='password';
+ });
  form.addEventListener('submit',async event=>{
   event.preventDefault();if(!form.reportValidity())return;
   const data=new FormData(form),button=form.querySelector('[type="submit"]');
@@ -267,14 +291,52 @@ function addMember(){
   try{
    const result=await api('/api/admin','POST',{name:data.get('name'),codename:data.get('codename'),orgRole:data.get('orgRole'),password:data.get('password')});
    if(!result.user)throw Error('Cadastro não confirmado pelo servidor.');
-   if(document.getElementById('org-add-member-form')===form)context.closeModal();
+   if(document.getElementById('org-add-member-form')===form)credentialModal(context,result.user.codename||String(data.get('codename')).trim(),String(data.get('password')));
    context.toast('Membro integrado à organização.');
    if(ctx===context&&valid())await update();
   }catch(err){context.toast(err.message||'Falha ao cadastrar membro.',true);}
   finally{button.disabled=false;}
  });
 }
+function editMember(id){
+ if(!payload?.permissions?.canManageAccounts||!valid()||id===ctx.currentUser.id)return;
+ const member=payload.members.find(m=>m.id===id);if(!member)return;
+ const context=ctx;
+ context.openModal('<div class="modal-head"><h3>Editar membro: '+e(member.name)+'</h3><button type="button" class="modal-close" data-org-edit-close>×</button></div>'+
+ '<div class="modal-body am-modal-fields">'+
+ '<form id="org-edit-role"><label>Cargo na organização<select name="orgRole" required>'+memberRoleOptions(member.orgRole)+'</select></label><button class="am-btn am-primary" type="submit">Salvar cargo</button></form>'+
+ '<form id="org-edit-login"><label>Usuário de login<input name="codename" value="'+e(member.codename)+'" minlength="3" maxlength="48" autocomplete="off" required></label><button class="am-btn am-primary" type="submit">Salvar usuário</button></form>'+
+ '<form id="org-edit-password"><p class="am-inline-warning">Redefinir a senha revoga as sessões anteriores.</p><label>Nova senha<input name="password" type="password" minlength="8" maxlength="128" autocomplete="new-password" required></label><label>Confirmar senha<input name="confirm" type="password" minlength="8" maxlength="128" autocomplete="new-password" required></label><button class="am-btn" type="button" id="org-edit-generate">Gerar senha</button> <button class="am-btn am-primary" type="submit">Redefinir senha</button></form>'+
+ '</div><div class="am-modal-actions"><button class="am-btn" type="button" data-org-edit-close>Fechar</button></div>');
+ document.querySelectorAll('[data-org-edit-close]').forEach(b=>b.addEventListener('click',context.closeModal));
+ const passwordForm=document.getElementById('org-edit-password');
+ document.getElementById('org-edit-generate')?.addEventListener('click',()=>{
+  const pass=randomPassword(),p=passwordForm.elements.namedItem('password'),c=passwordForm.elements.namedItem('confirm');p.value=c.value=pass;p.type='text';
+ });
+ const actions=[['org-edit-role','orgRole','orgRole'],['org-edit-login','username','codename'],['org-edit-password','resetPassword','password']];
+ for(const [formId,action,key] of actions){
+  const form=document.getElementById(formId);
+  form.addEventListener('submit',async event=>{
+   event.preventDefault();if(!form.reportValidity())return;
+   const data=new FormData(form),button=form.querySelector('[type="submit"]');if(button.disabled)return;
+   if(action==='resetPassword'&&data.get('password')!==data.get('confirm'))return context.toast('As senhas não coincidem.',true);
+   if(action==='resetPassword'&&!window.confirm('Redefinir a senha e encerrar as sessões atuais deste membro?'))return;
+   button.disabled=true;
+   try{
+    await api('/api/admin','PATCH',{id,action,[key]:data.get(key)});
+    if(document.getElementById(formId)===form){
+     if(action==='resetPassword')credentialModal(context,member.codename,String(data.get('password')));
+     else context.closeModal();
+    }
+    context.toast('Alteração salva.');
+    if(ctx===context&&valid())await update();
+   }catch(err){context.toast(err.message||'Falha ao editar membro.',true);}
+   finally{button.disabled=false;}
+  });
+ }
+}
 function wire(){
+ document.querySelectorAll('[data-org-edit]').forEach(b=>b.addEventListener('click',()=>editMember(b.dataset.orgEdit)));
  const add=document.getElementById('org-add-member');
  if(add)add.addEventListener('click',addMember);
  document.querySelectorAll('[data-org-role]').forEach(b=>{
